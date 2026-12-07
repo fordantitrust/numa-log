@@ -550,6 +550,8 @@
                                         <tr><th>Start Date / End Date</th><td>The event's start and end dates &mdash; multi-day events (e.g. a two-day concert) can set an End Date; for a single-day event, <strong>leave End Date empty</strong> <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.9</span></td></tr>
                                         <tr><th>Description</th><td>Optional extra details</td></tr>
                                     </table>
+                                    <h6 class="mt-3"><i class="bi bi-cloud-download"></i> Import from Idol Track <span class="badge bg-info ms-1" style="font-size:.65rem">v1.14.0</span></h6>
+                                    <p class="mb-0">Instead of typing, click <strong>Import from Idol Track</strong> to pick an event from the public <a href="https://idoltrack.thaicyberpoint.com" target="_blank" rel="noopener">Idol Track</a> calendar (Thai idol live events). Search by event, venue or artist, and filter by All / Past / Upcoming. Picking an event fills in the <strong>name, start/end dates</strong> and the <strong>venue</strong> as the description &mdash; check them and click Save. Cancelled and postponed events are marked. The event remembers where it came from: the list shows <strong>Already added</strong> for it, and the Events table shows a link back to Idol Track. Click <strong>Unlink</strong> in the form to remove that link. The list is cached for 10 minutes; if Idol Track can't be reached, the last saved copy is shown with a notice.</p>
                                 </div>
                             </div>
                         </div>

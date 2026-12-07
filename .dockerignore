@@ -23,6 +23,7 @@ database.sqlite-wal
 database.sqlite-shm
 data/
 backups/
+cache/
 
 # Vendor (installed fresh during build)
 vendor/

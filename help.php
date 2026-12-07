@@ -550,6 +550,8 @@
                                         <tr><th>Start Date / End Date</th><td>วันเริ่มและวันสิ้นสุดของงาน &mdash; งานหลายวัน (เช่น คอนเสิร์ต 2 วัน) ใส่ End Date ได้ ส่วนงานวันเดียว <strong>เว้น End Date ว่างไว้</strong> <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.9</span></td></tr>
                                         <tr><th>Description</th><td>รายละเอียดเพิ่มเติม (ไม่บังคับ)</td></tr>
                                     </table>
+                                    <h6 class="mt-3"><i class="bi bi-cloud-download"></i> นำเข้าจาก Idol Track <span class="badge bg-info ms-1" style="font-size:.65rem">v1.14.0</span></h6>
+                                    <p class="mb-0">แทนที่จะพิมพ์เอง กดปุ่ม <strong>นำเข้าจาก Idol Track</strong> เพื่อเลือกงานจากปฏิทินสาธารณะของ <a href="https://idoltrack.thaicyberpoint.com" target="_blank" rel="noopener">Idol Track</a> (ตารางงานไอดอลไทย) ค้นหาได้จากชื่องาน สถานที่ หรือศิลปิน และกรองได้ว่า ทั้งหมด / ที่ผ่านมา / กำลังจะมาถึง เมื่อเลือกงาน ระบบจะเติม <strong>ชื่องาน วันเริ่ม/วันจบ</strong> และใส่ <strong>สถานที่</strong> ในช่อง Description ให้ ตรวจแล้วกด Save งานที่ยกเลิกหรือเลื่อนจะมีป้ายบอก งานที่นำเข้าจะจำแหล่งที่มาไว้ รายการจะขึ้นว่า <strong>เพิ่มแล้ว</strong> และตาราง Events จะมีลิงก์กลับไปที่ Idol Track กด <strong>ยกเลิกการเชื่อมโยง</strong> ในฟอร์มเพื่อลบลิงก์นี้ รายการถูกแคชไว้ 10 นาที ถ้าเชื่อมต่อ Idol Track ไม่ได้ จะแสดงข้อมูลที่บันทึกไว้ล่าสุดพร้อมข้อความแจ้ง</p>
                                 </div>
                             </div>
                         </div>

@@ -2,7 +2,7 @@
 
 Web-based application for managing idol merchandise purchase data, with a bilingual (English / Thai) UI. Built with PHP 8.2, SQLite, Bootstrap 5, and Chart.js.
 
-**Current version:** v1.13.0 · **Database schema:** v13
+**Current version:** v1.14.0 · **Database schema:** v14
 
 ## Getting Started
 
@@ -99,6 +99,7 @@ docker compose up -d
 ### Events (`events.php`)
 
 - Named events (concerts, fan meets, …) with optional **end date** for multi-day events
+- **Import from Idol Track** (v1.14.0): pick an event from the public [Idol Track](https://idoltrack.thaicyberpoint.com) calendar to prefill the name, dates and venue. Imported events link back to Idol Track and show as *Already added* in the picker.
 - Items link to an event through a searchable Event field that auto-fills Event Date
 - **Auto-assign** links unlinked items whose event date falls in the event's range. **Bulk assign / unassign** works from the Items page.
 - **Ticket detection**: each event shows *Ticket recorded*, *No ticket*, *Free entry* or *Did not attend*. Turn it on by flagging a type as **Is Ticket Type**.
@@ -225,7 +226,9 @@ See **[API_ENDPOINTS.md](API_ENDPOINTS.md)** for full API documentation includin
 
 See **[CHANGELOG.md](CHANGELOG.md)** for the full version history.
 
-**Latest:** v1.13.0 — **Item presets**: a Preset dropdown in the Add Item form (e.g. *Cheki ฿300*, *Deco Cheki = Pin Cheki ฿500*) fill in the type, price and an optional title. The price stays editable, so you can override it before saving. Manage presets from a new card on the Manage Types page.
+**Latest:** v1.14.0 — **Import events from Idol Track**: on the Events page, pick an event from the public Idol Track calendar (search by event, venue or artist) to fill in its name, dates and venue, then review and save. Imported events link back to Idol Track, and the picker marks them *Already added* so you don't add them twice.
+
+**v1.13.0** — **Item presets**: a Preset dropdown in the Add Item form (e.g. *Cheki ฿300*, *Deco Cheki = Pin Cheki ฿500*) fill in the type, price and an optional title. The price stays editable, so you can override it before saving. Manage presets from a new card on the Manage Types page.
 
 **v1.12.1** — Dependency update: `phpoffice/phpspreadsheet` bumped from 5.9.0 to 5.10.0 (Excel import/export). No app changes.
 

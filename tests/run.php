@@ -405,6 +405,10 @@ function cleanup(mixed $proc, string $cookieFile, string $testDir): void {
     if (file_exists("{$testDir}/test.sqlite")) {
         unlink("{$testDir}/test.sqlite");
     }
+
+    // Idol Track fixture copy + response cache
+    array_map('unlink', glob("{$testDir}/cache/*") ?: []);
+    @unlink("{$testDir}/idoltrack_events_list.json");
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -417,6 +421,12 @@ echo "  Base URL: {$BASE_URL}\n";
 echo "  Test DB : {$TEST_DB}\n\n";
 
 setupTestDatabase($TEST_DIR, $TEST_DB, $TEST_BACKUP, $ADMIN_PASS);
+
+// Idol Track import reads this copy (see prepend.php); start without a cached response.
+$IDOLTRACK_FIXTURE = $TEST_DIR . '/idoltrack_events_list.json';
+$IDOLTRACK_CACHE   = $TEST_DIR . '/cache/idoltrack_events.json';
+copy(__DIR__ . '/fixtures/idoltrack_events_list.json', $IDOLTRACK_FIXTURE);
+@unlink($IDOLTRACK_CACHE);
 
 echo "Starting PHP built-in server on port {$PORT}...";
 $serverProc = startServer($PROJECT_DIR, $PORT, $PREPEND_FILE);
@@ -487,6 +497,12 @@ try {
 $tcCols = $migPdo->query("PRAGMA table_info(type_categories)")->fetchAll(PDO::FETCH_COLUMN, 1);
 if (in_array('exclude_from_reports', $tcCols, true)) pass('type_categories.exclude_from_reports column present');
 else                                                  fail('type_categories.exclude_from_reports column present', 'column missing');
+
+// 0h. events.idoltrack_id / idoltrack_slug columns exist (v14)
+$evCols = $migPdo->query("PRAGMA table_info(events)")->fetchAll(PDO::FETCH_COLUMN, 1);
+$missingEv = array_diff(['idoltrack_id', 'idoltrack_slug'], $evCols);
+if (empty($missingEv)) pass('events.idoltrack_id / idoltrack_slug columns present');
+else                   fail('events.idoltrack_id / idoltrack_slug columns present', 'missing: ' . implode(',', $missingEv));
 
 // 0f. Auto-backup file present
 $backupFiles = glob($TEST_BACKUP . '/pre-v5-*.sqlite') ?: [];
@@ -1782,6 +1798,112 @@ foreach ([...$bulkIds, $bulkControlId] as $bid) {
     apiPost($BASE_URL, 'delete', ['id' => $bid], $CSRF, $COOKIE_FILE);
 }
 apiPost($BASE_URL, 'type_delete', ['id' => $bulkExcTypeId], $CSRF, $COOKIE_FILE);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TEST SUITE 12 — Idol Track import (v14)
+//
+// The handler reads tests/fixtures/idoltrack_events_list.json (copied to the
+// temp dir by setup) instead of the network; see prepend.php.
+// ─────────────────────────────────────────────────────────────────────────────
+
+section('12. Idol Track import');
+
+$itFind = function (array $d, int $id): ?array {
+    foreach ($d['events'] ?? [] as $e) {
+        if ((int) $e['id'] === $id) return $e;
+    }
+    return null;
+};
+
+// 12a. Normalised, entity-decoded, broken rows dropped, newest first
+assertJson('idoltrack_events returns normalised events', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 200, function ($d) use ($itFind) {
+    if (count($d['events'] ?? []) !== 3) return 'Expected 3 events (broken row dropped), got ' . count($d['events'] ?? []);
+    if (!empty($d['stale'])) return 'Expected stale=false on first fetch';
+    if ($d['events'][0]['id'] !== 9002) return 'Expected newest (9002) first';
+    $one = $itFind($d, 9001);
+    if ($one['venue'] !== 'Hall A & B') return 'venue not decoded: ' . $one['venue'];
+    if ($one['artists'] !== ['Group One', 'Group Two']) return 'artists wrong';
+    $multi = $itFind($d, 9002);
+    if ($multi['venue'] !== 'Main Stage / 2nd Stage') return 'venues not joined: ' . $multi['venue'];
+    if ($multi['end_date'] !== '2026-12-07' || $multi['is_postponed'] !== true) return 'multi-day fields wrong';
+    $can = $itFind($d, 9003);
+    if ($can['name'] !== "Sayuri's Graduation") return 'name not decoded: ' . $can['name'];
+    if ($can['end_date'] !== '2026-10-01') return 'null end_date should fall back to start_date';
+    if ($can['is_cancelled'] !== true || $can['artists'] !== ['Solo <3']) return 'cancelled/artist fields wrong';
+    return $one['linked_event_id'] === null ? null : 'Expected linked_event_id=null before import';
+});
+
+// 12b. Fresh cache is served without re-reading the source
+file_put_contents($IDOLTRACK_FIXTURE, '[]');
+assertJson('idoltrack_events serves the fresh cache', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 200, function ($d) {
+    return count($d['events'] ?? []) === 3 ? null : 'Expected cached 3 events, got ' . count($d['events'] ?? []);
+});
+
+// 12c. Expired cache + unreachable source → last good copy, flagged stale
+$itCache = json_decode((string) file_get_contents($IDOLTRACK_CACHE), true);
+$itCache['fetched_at'] = time() - 3600;
+file_put_contents($IDOLTRACK_CACHE, json_encode($itCache));
+unlink($IDOLTRACK_FIXTURE);
+assertJson('idoltrack_events falls back to stale cache', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 200, function ($d) {
+    if (empty($d['stale'])) return 'Expected stale=true';
+    return count($d['events'] ?? []) === 3 ? null : 'Expected 3 stale events';
+});
+copy(__DIR__ . '/fixtures/idoltrack_events_list.json', $IDOLTRACK_FIXTURE);
+
+// 12d. No cache + unreachable source → 502
+@unlink($IDOLTRACK_CACHE);
+unlink($IDOLTRACK_FIXTURE);
+assertStatus('idoltrack_events with no source and no cache → 502', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 502);
+copy(__DIR__ . '/fixtures/idoltrack_events_list.json', $IDOLTRACK_FIXTURE);
+
+// 12e. Saving with a source links it
+$itSave = apiPost($BASE_URL, 'event_save', [
+    'name' => 'Fixture Single Day Live', 'event_date' => '2026-11-20', 'end_date' => '', 'description' => 'Hall A & B',
+    'idoltrack_id' => '9001', 'idoltrack_slug' => 'fixture-single-day-live',
+], $CSRF, $COOKIE_FILE);
+$itEventId = (int) (json_decode($itSave['body'], true)['id'] ?? 0);
+assertJson('event_save stores the Idol Track source', $itSave, 200, fn($d) => empty($d['success']) ? 'Expected success' : null);
+
+assertJson('idoltrack_events marks the imported event', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 200, function ($d) use ($itFind, $itEventId) {
+    $one = $itFind($d, 9001);
+    return ($one['linked_event_id'] ?? null) === $itEventId ? null : 'Expected linked_event_id=' . $itEventId;
+});
+
+$itListed = function (array $d) use ($itEventId): ?array {
+    foreach ($d['events'] ?? [] as $e) {
+        if ((int) $e['id'] === $itEventId) return $e;
+    }
+    return null;
+};
+
+// 12f. An edit that doesn't send the source keeps it
+apiPost($BASE_URL, 'event_save', [
+    'id' => $itEventId, 'name' => 'Renamed locally', 'event_date' => '2026-11-20', 'end_date' => '', 'description' => '',
+], $CSRF, $COOKIE_FILE);
+assertJson('event_save without idoltrack_id keeps the link', apiGet($BASE_URL, 'event_list', [], $COOKIE_FILE), 200, function ($d) use ($itListed) {
+    $ev = $itListed($d);
+    if (!$ev) return 'Event not found';
+    if ($ev['name'] !== 'Renamed locally') return 'Edit not applied';
+    return ($ev['idoltrack_id'] === 9001 && $ev['idoltrack_slug'] === 'fixture-single-day-live') ? null : 'Link was lost';
+});
+
+// 12g. idoltrack_id=0 unlinks
+apiPost($BASE_URL, 'event_save', [
+    'id' => $itEventId, 'name' => 'Renamed locally', 'event_date' => '2026-11-20', 'end_date' => '', 'description' => '',
+    'idoltrack_id' => '0', 'idoltrack_slug' => '',
+], $CSRF, $COOKIE_FILE);
+assertJson('event_save with idoltrack_id=0 unlinks', apiGet($BASE_URL, 'event_list', [], $COOKIE_FILE), 200, function ($d) use ($itListed) {
+    $ev = $itListed($d);
+    return ($ev && $ev['idoltrack_id'] === null && $ev['idoltrack_slug'] === null) ? null : 'Expected link cleared';
+});
+
+// 12h. Malformed slug is rejected
+assertStatus('event_save rejects a malformed idoltrack_slug', apiPost($BASE_URL, 'event_save', [
+    'name' => 'Bad slug', 'event_date' => '2026-11-20', 'idoltrack_id' => '9001', 'idoltrack_slug' => '../evil"><script>',
+], $CSRF, $COOKIE_FILE), 400);
+
+// 12i. Cleanup
+apiPost($BASE_URL, 'event_delete', ['id' => $itEventId], $CSRF, $COOKIE_FILE);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SUMMARY

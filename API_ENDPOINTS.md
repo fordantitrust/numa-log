@@ -773,6 +773,8 @@ Create or update a named event.
 | `description` | string | Optional description |
 | `is_free_entry` | bool | (v1.9.15) `1` marks the event as free entry (excluded from missing-ticket detection) |
 | `is_not_attended` | bool | (v1.9.16) `1` marks the event as not attended (excluded from missing-ticket detection); clears `is_free_entry` server-side if both are sent |
+| `idoltrack_id` | int | (v1.14.0) Idol Track source event id. **Omit** to keep the current link, `0` to remove it |
+| `idoltrack_slug` | string | (v1.14.0) Idol Track slug (`[a-z0-9-]`, otherwise HTTP 400). Used only when `idoltrack_id > 0` |
 | `csrf_token` | string | CSRF token |
 
 **Response:**
@@ -818,6 +820,38 @@ Link all currently-unassigned items whose `event_date` falls within the event's 
 ```json
 { "success": true, "updated": 2 }
 ```
+
+---
+
+### `idoltrack_events` — GET
+
+(v1.14.0) Events from the public [Idol Track](https://idoltrack.thaicyberpoint.com/dev) calendar, used by the **Import from Idol Track** picker on `events.php`. This is a server-side proxy of Idol Track's `GET /api.php?action=events_list`, with one shared file cache (`CACHE_DIR/idoltrack_events.json`):
+
+- The cache is reused for 600 s (Idol Track's `Cache-Control`), then revalidated with `If-None-Match`. A `304` renews it.
+- On failure (network, 429, 5xx) it returns the last good copy with `stale: true` and waits before retrying: `Retry-After` on 429, otherwise 120 s. With no cache at all it returns HTTP **502**.
+- Strings are HTML-entity-decoded, and rows without an id or a valid `start_date` are dropped. A missing `end_date` becomes `start_date`. Results are sorted newest first.
+
+**Response:**
+```json
+{
+  "events": [
+    {
+      "id": 8913, "slug": "a-lot-of-tone-fiesta-2026-the-frequency-dec-2026",
+      "name": "A LOT OF TONE FIESTA 2026 : THE FREQUENCY",
+      "start_date": "2026-12-26", "end_date": "2026-12-26",
+      "venue": "The Street Hall, 5th Fl. The Street Ratchada",
+      "artists": ["ANGeVIL✟", "Castella"],
+      "is_cancelled": false, "is_postponed": false,
+      "linked_event_id": null
+    }
+  ],
+  "fetched_at": "2026-12-07T20:30:00+07:00",
+  "stale": false,
+  "source": "https://idoltrack.thaicyberpoint.com"
+}
+```
+
+`venue` joins all venue names with ` / `. `linked_event_id` is the first local `events.id` imported from this Idol Track event, or `null`.
 
 ---
 

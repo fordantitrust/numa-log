@@ -1,0 +1,39 @@
+[
+    {
+        "id": 9001,
+        "slug": "fixture-single-day-live",
+        "name": "Fixture Single Day Live",
+        "description": "Tickets &amp; info",
+        "start_date": "2026-11-20",
+        "end_date": "2026-11-20",
+        "venue_mode": "single",
+        "venues": [{ "id": 1, "name": "Hall A &amp; B" }],
+        "artists": [{ "id": 10, "name": "Group One", "is_group": true }, { "id": 11, "name": "Group Two", "is_group": true }],
+        "is_postponed": false,
+        "is_cancelled": false
+    },
+    {
+        "id": 9002,
+        "slug": "fixture-multi-day-fes",
+        "name": "Fixture Multi Day Fes",
+        "start_date": "2026-12-05",
+        "end_date": "2026-12-07",
+        "venue_mode": "multi",
+        "venues": [{ "id": 2, "name": "Main Stage" }, { "id": 3, "name": "2nd Stage" }],
+        "artists": [],
+        "is_postponed": true,
+        "is_cancelled": false
+    },
+    {
+        "id": 9003,
+        "slug": "fixture-cancelled",
+        "name": "Sayuri&#039;s Graduation",
+        "start_date": "2026-10-01",
+        "end_date": null,
+        "venues": [],
+        "artists": [{ "id": 12, "name": "Solo &lt;3", "is_group": false }],
+        "is_postponed": false,
+        "is_cancelled": true
+    },
+    { "id": 0, "name": "broken row without id or date" }
+]

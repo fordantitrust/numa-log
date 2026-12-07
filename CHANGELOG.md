@@ -4,6 +4,25 @@ All notable changes to Numa Log are documented here.
 
 ---
 
+## v1.14.0 (2026-12-07)
+
+### Events
+
+- **Import from Idol Track**: a new button on the Events page opens a picker of events from the public [Idol Track](https://idoltrack.thaicyberpoint.com) calendar. You can search by event, venue or artist and filter by All / Past / Upcoming. Picking one fills in the Add form with the name, start/end dates and the venue as the description, ready to review and save.
+- Cancelled and postponed events are badged. Events already imported show **Already added** and ask before being added again. Unlinked events with the same name and date are flagged **Possible duplicate**.
+- Imported events show a link back to Idol Track in the Events table. The form's **Unlink** removes that link.
+
+### Database
+
+- Schema **v14**: `events.idoltrack_id` and `events.idoltrack_slug` (both nullable) record where an event was imported from. They have no UNIQUE constraint, so one source event can still be split into several local events.
+
+### API
+
+- New `idoltrack_events` (GET): a server-side proxy for Idol Track's `events_list`, with one shared file cache in `CACHE_DIR`. It reuses the cache for 10 minutes, then revalidates with ETag, honours 429 `Retry-After`, and falls back to the last good copy with `stale: true`. Event strings are HTML-entity-decoded.
+- `event_save` accepts `idoltrack_id` and `idoltrack_slug`. If they are omitted the link is kept, and `idoltrack_id=0` removes it. `event_list` returns both fields.
+
+---
+
 ## v1.13.0 (2026-11-18)
 
 ### Items

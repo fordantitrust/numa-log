@@ -39,9 +39,14 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             <div class="card">
                 <div class="card-header py-2 d-flex justify-content-between align-items-center">
                     <strong><i class="bi bi-calendar-event"></i> <?= t('events.title') ?></strong>
-                    <button class="btn btn-primary btn-sm" onclick="showForm()">
-                        <i class="bi bi-plus-lg"></i> <?= t('events.add') ?>
-                    </button>
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-outline-primary btn-sm" onclick="openIdoltrack()">
+                            <i class="bi bi-cloud-download"></i> <?= t('events.idoltrack_import') ?>
+                        </button>
+                        <button class="btn btn-primary btn-sm" onclick="showForm()">
+                            <i class="bi bi-plus-lg"></i> <?= t('events.add') ?>
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body p-0">
                     <div class="alert alert-info small m-2 d-none" id="ticketSetupHint">
@@ -87,6 +92,13 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             <div class="modal-body">
                 <form id="eventForm">
                     <input type="hidden" id="eId">
+                    <input type="hidden" id="eItId">
+                    <input type="hidden" id="eItSlug">
+                    <div class="alert alert-light border small py-1 px-2 mb-2 d-none" id="eItSource">
+                        <i class="bi bi-link-45deg"></i> <?= t('events.idoltrack_linked') ?>
+                        <a href="#" target="_blank" rel="noopener" id="eItLink" class="text-decoration-none"></a>
+                        · <a href="#" class="text-danger text-decoration-none" onclick="unlinkIdoltrack(); return false;"><?= t('events.idoltrack_unlink') ?></a>
+                    </div>
                     <div class="mb-2">
                         <label class="form-label small"><?= t('events.name') ?> *</label>
                         <input type="text" class="form-control form-control-sm" id="eName" required>
@@ -128,6 +140,39 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
     </div>
 </div>
 
+<!-- Idol Track Import Modal -->
+<div class="modal fade" id="idoltrackModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-cloud-download"></i> <?= t('events.idoltrack_import') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <input type="search" class="form-control form-control-sm flex-grow-1" style="min-width:200px" id="itSearch" placeholder="<?= htmlspecialchars(t('events.idoltrack_search')) ?>">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="itWhen" id="itWhenAll" value="all" checked>
+                        <label class="btn btn-outline-secondary" for="itWhenAll"><?= t('events.idoltrack_all') ?></label>
+                        <input type="radio" class="btn-check" name="itWhen" id="itWhenPast" value="past">
+                        <label class="btn btn-outline-secondary" for="itWhenPast"><?= t('events.idoltrack_past') ?></label>
+                        <input type="radio" class="btn-check" name="itWhen" id="itWhenUp" value="upcoming">
+                        <label class="btn btn-outline-secondary" for="itWhenUp"><?= t('events.idoltrack_upcoming') ?></label>
+                    </div>
+                </div>
+                <div class="alert alert-warning small py-1 px-2 mb-2 d-none" id="itStale"><?= t('events.idoltrack_stale') ?></div>
+                <div class="list-group list-group-flush" id="itList">
+                    <div class="text-center text-muted py-4"><?= t('common.loading') ?></div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between py-1">
+                <span class="stat-muted"><?= t('events.idoltrack_source') ?> <a href="https://idoltrack.thaicyberpoint.com" target="_blank" rel="noopener">Idol Track</a> <span id="itCount"></span></span>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog modal-sm">
@@ -159,6 +204,7 @@ const fmt = n => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maxi
 // Date label: single day, or "start – end" for multi-day events.
 const dateRange = ev => ev.end_date && ev.end_date !== ev.event_date
     ? `${ev.event_date} – ${ev.end_date}` : ev.event_date;
+const IDOLTRACK_URL = <?= json_encode(IDOLTRACK_BASE_URL) ?>;
 let allEvents = [];
 let ticketTypesCount = 0;
 
@@ -209,7 +255,7 @@ function renderTable() {
         return `<tr>
             <td class="text-nowrap">${dateRange(ev)}${autoBtn}</td>
             <td>
-                <strong>${escHtml(ev.name)}</strong>
+                <strong>${escHtml(ev.name)}</strong>${ev.idoltrack_slug ? ` <a href="${IDOLTRACK_URL}/event/${encodeURIComponent(ev.idoltrack_slug)}" target="_blank" rel="noopener" class="text-decoration-none small" title="Idol Track"><i class="bi bi-box-arrow-up-right"></i></a>` : ''}
                 ${ev.description ? `<div class="stat-muted">${escHtml(ev.description)}</div>` : ''}
             </td>
             <td class="text-center">
@@ -244,6 +290,7 @@ function renderStats() {
 function showForm() {
     $('eId').value = '';
     $('eventForm').reset();
+    setIdoltrackSource(null, null);
     $('formTitle').textContent = t('events.add');
     new bootstrap.Modal($('formModal')).show();
 }
@@ -258,6 +305,7 @@ function editEvent(id) {
     $('eDesc').value = ev.description || '';
     $('eFree').checked = ev.is_free_entry == 1;
     $('eNotAttended').checked = ev.is_not_attended == 1;
+    setIdoltrackSource(ev.idoltrack_id, ev.idoltrack_slug);
     $('formTitle').textContent = t('events.edit_prefix', { name: ev.name });
     new bootstrap.Modal($('formModal')).show();
 }
@@ -276,6 +324,8 @@ async function saveEvent() {
     body.append('description', $('eDesc').value);
     body.append('is_free_entry', $('eFree').checked ? '1' : '0');
     body.append('is_not_attended', $('eNotAttended').checked ? '1' : '0');
+    body.append('idoltrack_id', $('eItId').value || '0');
+    body.append('idoltrack_slug', $('eItSlug').value);
 
     const res = await fetch('api.php', { method: 'POST', body }).then(r => r.json());
     if (res.error) { alert(res.error); return; }
@@ -317,6 +367,126 @@ async function autoAssign(eventId, count, date) {
     alert(t('events.auto_assign_done', { n: res.updated }));
     loadEvents();
 }
+
+// --- Import from Idol Track ---
+// Picking an event only prefills the Add form; the user reviews and saves it.
+// The source id/slug are saved with it, so the picker can mark it "already added".
+let itEvents = null;   // loaded once per page view (server caches upstream for 10 min)
+
+function setIdoltrackSource(id, slug) {
+    $('eItId').value = id || '';
+    $('eItSlug').value = slug || '';
+    $('eItSource').classList.toggle('d-none', !id);
+    const link = $('eItLink');
+    if (slug) {
+        link.href = `${IDOLTRACK_URL}/event/${encodeURIComponent(slug)}`;
+        link.textContent = 'Idol Track';
+        link.classList.remove('d-none');
+    } else {
+        link.classList.add('d-none');
+    }
+}
+
+function unlinkIdoltrack() { setIdoltrackSource(null, null); }
+
+async function openIdoltrack() {
+    bootstrap.Modal.getOrCreateInstance($('idoltrackModal')).show();
+    if (itEvents === null) {
+        await loadIdoltrack();
+    } else {
+        renderIdoltrack();
+    }
+    $('itSearch').focus();
+}
+
+async function loadIdoltrack() {
+    $('itList').innerHTML = `<div class="text-center text-muted py-4">${t('common.loading')}</div>`;
+    try {
+        const res = await fetch('api.php?action=idoltrack_events').then(r => r.json());
+        if (res.error) throw new Error(res.error);
+        itEvents = res.events || [];
+        $('itStale').classList.toggle('d-none', !res.stale);
+        renderIdoltrack();
+    } catch (e) {
+        itEvents = null; // retry on next open
+        $('itList').innerHTML = `<div class="alert alert-danger small m-0">${escHtml(t('events.idoltrack_error'))}<div class="stat-muted">${escHtml(e.message)}</div></div>`;
+    }
+}
+
+function itDateRange(ev) {
+    return ev.end_date && ev.end_date !== ev.start_date ? `${ev.start_date} – ${ev.end_date}` : ev.start_date;
+}
+
+// Derived from the local list (not the server's linked_event_id) so it is current right after a save.
+const itLinked = ev => allEvents.some(x => x.idoltrack_id === ev.id);
+
+// A local event with the same name + start date that isn't linked yet — probably entered by hand.
+function itMaybeDuplicate(ev) {
+    const name = ev.name.trim().toLowerCase();
+    return allEvents.some(x => !x.idoltrack_id && x.event_date === ev.start_date && x.name.trim().toLowerCase() === name);
+}
+
+function renderIdoltrack() {
+    const q = $('itSearch').value.trim().toLowerCase();
+    const when = document.querySelector('input[name="itWhen"]:checked').value;
+    const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD, local
+    let list = itEvents.filter(ev => {
+        if (when === 'past' && ev.start_date > today) return false;
+        if (when === 'upcoming' && ev.end_date < today) return false;
+        if (!q) return true;
+        return ev.name.toLowerCase().includes(q)
+            || (ev.venue || '').toLowerCase().includes(q)
+            || ev.artists.some(a => a.toLowerCase().includes(q));
+    });
+    // Upcoming reads naturally soonest-first; past/all newest-first (server order).
+    if (when === 'upcoming') list = [...list].reverse();
+
+    $('itCount').textContent = `· ${list.length} / ${itEvents.length}`;
+    if (list.length === 0) {
+        $('itList').innerHTML = `<div class="text-center text-muted py-4">${t('events.idoltrack_none')}</div>`;
+        return;
+    }
+    $('itList').innerHTML = list.slice(0, 200).map(ev => {
+        const badges = [
+            ev.is_cancelled ? `<span class="badge bg-danger">${t('events.idoltrack_cancelled')}</span>` : '',
+            ev.is_postponed ? `<span class="badge bg-warning text-dark">${t('events.idoltrack_postponed')}</span>` : '',
+            itLinked(ev) ? `<span class="badge bg-success"><i class="bi bi-check-lg"></i> ${t('events.idoltrack_already')}</span>`
+                : (itMaybeDuplicate(ev) ? `<span class="badge bg-secondary">${t('events.idoltrack_maybe_dup')}</span>` : ''),
+        ].join(' ');
+        const shown = ev.artists.slice(0, 5).map(escHtml).join(', ');
+        const more = ev.artists.length > 5 ? ` +${ev.artists.length - 5}` : '';
+        return `<button type="button" class="list-group-item list-group-item-action py-2${itLinked(ev) ? ' opacity-75' : ''}" onclick="pickIdoltrack(${ev.id})">
+            <div class="d-flex justify-content-between gap-2">
+                <strong class="text-break">${escHtml(ev.name)}</strong>
+                <span class="text-nowrap small text-muted">${itDateRange(ev)}</span>
+            </div>
+            ${ev.venue ? `<div class="stat-muted"><i class="bi bi-geo-alt"></i> ${escHtml(ev.venue)}</div>` : ''}
+            ${shown ? `<div class="stat-muted"><i class="bi bi-people"></i> ${shown}${more}</div>` : ''}
+            ${badges.trim() ? `<div class="mt-1">${badges}</div>` : ''}
+        </button>`;
+    }).join('');
+}
+
+function pickIdoltrack(id) {
+    const ev = itEvents.find(x => x.id === id);
+    if (!ev) return;
+    if (itLinked(ev) && !confirm(t('events.idoltrack_confirm_again'))) return;
+    const picker = $('idoltrackModal');
+    // Open the form only once the picker has finished hiding, so the two backdrops don't overlap.
+    picker.addEventListener('hidden.bs.modal', () => {
+        showForm();
+        $('eName').value = ev.name;
+        $('eDate').value = ev.start_date;
+        $('eEnd').value = ev.end_date !== ev.start_date ? ev.end_date : '';
+        $('eDesc').value = ev.venue || '';
+        setIdoltrackSource(ev.id, ev.slug);
+    }, { once: true });
+    bootstrap.Modal.getInstance(picker).hide();
+}
+
+let itSearchTimer;
+$('itSearch').addEventListener('input', () => { clearTimeout(itSearchTimer); itSearchTimer = setTimeout(renderIdoltrack, 150); });
+document.querySelectorAll('input[name="itWhen"]').forEach(r => r.addEventListener('change', renderIdoltrack));
 
 function escHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
 function escJs(s) { return (s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }

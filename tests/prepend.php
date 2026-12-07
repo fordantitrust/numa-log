@@ -26,3 +26,9 @@ if (!is_dir($testDir . '/backups')) {
 @define('ALLOW_RESEED', false);
 @define('AUTH_ENABLED', true);
 @define('SESSION_LIFETIME', 86400);
+
+// Idol Track import: read a local copy of the fixture instead of the network
+// (tests/run.php copies tests/fixtures/idoltrack_events_list.json here), and
+// keep the response cache inside the temp test dir.
+@define('IDOLTRACK_EVENTS_URL', $testDir . '/idoltrack_events_list.json');
+@define('CACHE_DIR', $testDir . '/cache');

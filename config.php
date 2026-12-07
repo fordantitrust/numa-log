@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 date_default_timezone_set('Asia/Bangkok');
 
-define('APP_VERSION', '1.13.0');
-const DB_SCHEMA_VERSION = 13;
+define('APP_VERSION', '1.14.0');
+const DB_SCHEMA_VERSION = 14;
 
 // Use data/ directory if it exists (Docker), otherwise use project root
 $dataDir = is_dir(__DIR__ . '/data') ? __DIR__ . '/data' : __DIR__;
@@ -15,6 +15,18 @@ define('ALLOW_IMPORT', false);
 define('ALLOW_RESEED', false);
 define('AUTH_ENABLED', true);
 define('SESSION_LIFETIME', 86400); // 24 hours
+
+// Idol Track (public event calendar) — source for the "Import from Idol Track" picker on events.php.
+// Guarded so tests/prepend.php can point it at a local fixture file.
+if (!defined('IDOLTRACK_BASE_URL')) {
+    define('IDOLTRACK_BASE_URL', 'https://idoltrack.thaicyberpoint.com');
+}
+if (!defined('IDOLTRACK_EVENTS_URL')) {
+    define('IDOLTRACK_EVENTS_URL', IDOLTRACK_BASE_URL . '/api.php?action=events_list');
+}
+if (!defined('CACHE_DIR')) {
+    define('CACHE_DIR', $dataDir . '/cache');
+}
 
 function getDB(): PDO
 {
@@ -155,6 +167,11 @@ function initDB(): void
     if ($currentVer < 13) {
         require_once __DIR__ . '/migrations/v13_item_presets.php';
         runMigrationV13($pdo);
+        $currentVer = 13;
+    }
+    if ($currentVer < 14) {
+        require_once __DIR__ . '/migrations/v14_event_source.php';
+        runMigrationV14($pdo);
     }
 }
 

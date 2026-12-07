@@ -66,6 +66,7 @@ try {
         'event_delete' => handleEventDelete($pdo),
         'event_bulk_assign' => handleEventBulkAssign($pdo),
         'event_auto_assign' => handleEventAutoAssign($pdo),
+        'idoltrack_events' => handleIdoltrackEvents($pdo),
         'budget_list' => handleBudgetList($pdo),
         'budget_save' => handleBudgetSave($pdo),
         'budget_delete' => handleBudgetDelete($pdo),
@@ -1863,6 +1864,8 @@ function handleEventList(PDO $pdo): void
         'total_price'          => (float) $r['total_price'],
         'unassigned_same_date' => (int) $r['unassigned_same_date'],
         'ticket_items_count'   => (int) $r['ticket_items_count'],
+        'idoltrack_id'         => $r['idoltrack_id'] !== null ? (int) $r['idoltrack_id'] : null,
+        'idoltrack_slug'       => $r['idoltrack_slug'],
     ], $events);
 
     $ticketTypesCount = (int) $pdo->query("SELECT COUNT(*) FROM type_categories WHERE is_ticket = 1")->fetchColumn();
@@ -1898,12 +1901,38 @@ function handleEventSave(PDO $pdo): void
     }
     $endDateVal = ($endDate === '' || $endDate === $eventDate) ? null : $endDate;
 
+    // Idol Track source link (v14). Absent = leave as is (an edit that doesn't
+    // know about the link must not wipe it); idoltrack_id <= 0 = unlink.
+    $hasSource = array_key_exists('idoltrack_id', $_POST);
+    $itId = null;
+    $itSlug = null;
+    if ($hasSource && (int) $_POST['idoltrack_id'] > 0) {
+        $itId   = (int) $_POST['idoltrack_id'];
+        $itSlug = trim((string) ($_POST['idoltrack_slug'] ?? ''));
+        if ($itSlug !== '' && !preg_match('/^[a-z0-9-]{1,200}$/', $itSlug)) {
+            jsonResponse(['error' => 'Invalid idoltrack_slug'], 400);
+        }
+        if ($itSlug === '') {
+            $itSlug = null;
+        }
+    }
+
+    $params = [':name' => $name, ':date' => $eventDate, ':end' => $endDateVal, ':desc' => $description, ':free' => $isFreeEntry, ':notatt' => $isNotAttended];
     if ($id > 0) {
-        $pdo->prepare("UPDATE events SET name = :name, event_date = :date, end_date = :end, description = :desc, is_free_entry = :free, is_not_attended = :notatt WHERE id = :id")
-            ->execute([':name' => $name, ':date' => $eventDate, ':end' => $endDateVal, ':desc' => $description, ':free' => $isFreeEntry, ':notatt' => $isNotAttended, ':id' => $id]);
+        $sourceSet = '';
+        if ($hasSource) {
+            $sourceSet = ', idoltrack_id = :itid, idoltrack_slug = :itslug';
+            $params[':itid']   = $itId;
+            $params[':itslug'] = $itSlug;
+        }
+        $params[':id'] = $id;
+        $pdo->prepare("UPDATE events SET name = :name, event_date = :date, end_date = :end, description = :desc, is_free_entry = :free, is_not_attended = :notatt{$sourceSet} WHERE id = :id")
+            ->execute($params);
     } else {
-        $pdo->prepare("INSERT INTO events (name, event_date, end_date, description, is_free_entry, is_not_attended) VALUES (:name, :date, :end, :desc, :free, :notatt)")
-            ->execute([':name' => $name, ':date' => $eventDate, ':end' => $endDateVal, ':desc' => $description, ':free' => $isFreeEntry, ':notatt' => $isNotAttended]);
+        $params[':itid']   = $itId;
+        $params[':itslug'] = $itSlug;
+        $pdo->prepare("INSERT INTO events (name, event_date, end_date, description, is_free_entry, is_not_attended, idoltrack_id, idoltrack_slug) VALUES (:name, :date, :end, :desc, :free, :notatt, :itid, :itslug)")
+            ->execute($params);
         $id = (int) $pdo->lastInsertId();
     }
     jsonResponse(['success' => true, 'id' => $id]);
@@ -2021,6 +2050,166 @@ function handleEventAutoAssign(PDO $pdo): void
         ':end'   => $row['end_date'] ?? $row['event_date'],
     ]);
     jsonResponse(['success' => true, 'updated' => $stmt->rowCount()]);
+}
+
+// --- Idol Track import (events.php "Import from Idol Track") ---
+//
+// Server-side proxy for Idol Track's public events_list
+// (https://idoltrack.thaicyberpoint.com/dev). One shared file cache for every
+// user, as their usage guidelines ask: reuse for 600 s (their Cache-Control),
+// then revalidate with If-None-Match; honour 429 Retry-After; on any failure
+// fall back to the last good copy flagged `stale`. The upstream payload is
+// ~600 KB, so only the fields the picker needs are kept, already
+// HTML-entity-decoded (Idol Track escapes its JSON strings).
+
+/**
+ * GET ?action=idoltrack_events
+ * → { events: [{id, slug, name, start_date, end_date, venue, artists[], is_cancelled,
+ *               is_postponed, linked_event_id}], fetched_at, stale, source }
+ */
+function handleIdoltrackEvents(PDO $pdo): void
+{
+    $ttl       = 600;
+    $cacheFile = CACHE_DIR . '/idoltrack_events.json';
+    $cache     = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : null;
+    if (!is_array($cache) || !isset($cache['events'], $cache['fetched_at'])) {
+        $cache = null;
+    }
+
+    $now        = time();
+    $stale      = false;
+    $fresh      = $cache !== null && ($now - (int) $cache['fetched_at']) < $ttl;
+    $backingOff = $cache !== null && $now < (int) ($cache['retry_until'] ?? 0);
+
+    if (!$fresh && !$backingOff) {
+        $res = idoltrackFetch(IDOLTRACK_EVENTS_URL, $cache['etag'] ?? null);
+        if ($res['status'] === 200 && is_array($decoded = json_decode((string) $res['body'], true))) {
+            $cache = [
+                'fetched_at' => $now,
+                'etag'       => $res['etag'],
+                'events'     => idoltrackNormalize($decoded),
+            ];
+            idoltrackWriteCache($cacheFile, $cache);
+        } elseif ($res['status'] === 304 && $cache !== null) {
+            $cache['fetched_at'] = $now;
+            unset($cache['retry_until']);
+            idoltrackWriteCache($cacheFile, $cache);
+        } else {
+            error_log("Idol Track fetch failed: HTTP {$res['status']}");
+            if ($cache === null) {
+                jsonResponse(['error' => 'Could not reach Idol Track. Please try again later.'], 502);
+            }
+            // Wait before the next upstream attempt: Retry-After on 429, else a short backoff.
+            $cache['retry_until'] = $now + max(60, min(3600, $res['retry_after'] ?? 120));
+            idoltrackWriteCache($cacheFile, $cache);
+            $stale = true;
+        }
+    } elseif (!$fresh) {
+        $stale = true;
+    }
+
+    // Mark the ones already imported (computed per request — it is local data).
+    $linked = [];
+    foreach ($pdo->query("SELECT id, idoltrack_id FROM events WHERE idoltrack_id IS NOT NULL ORDER BY id") as $r) {
+        $linked[(int) $r['idoltrack_id']] ??= (int) $r['id'];
+    }
+    $events = array_map(function (array $e) use ($linked): array {
+        $e['linked_event_id'] = $linked[$e['id']] ?? null;
+        return $e;
+    }, $cache['events']);
+
+    jsonResponse([
+        'events'     => $events,
+        'fetched_at' => date('c', (int) $cache['fetched_at']),
+        'stale'      => $stale,
+        'source'     => IDOLTRACK_BASE_URL,
+    ]);
+}
+
+/**
+ * GET $url (http(s) or, for tests, a local file path).
+ * @return array{status:int, body:?string, etag:?string, retry_after:?int}
+ */
+function idoltrackFetch(string $url, ?string $etag): array
+{
+    if (!preg_match('#^https?://#i', $url)) {
+        $body = is_file($url) ? file_get_contents($url) : false;
+        return ['status' => $body === false ? 0 : 200, 'body' => $body ?: null, 'etag' => null, 'retry_after' => null];
+    }
+
+    $headers = ['Accept: application/json', 'User-Agent: NumaLog/' . APP_VERSION];
+    if ($etag) {
+        $headers[] = 'If-None-Match: ' . $etag;
+    }
+    $ctx = stream_context_create(['http' => [
+        'method'        => 'GET',
+        'header'        => implode("\r\n", $headers),
+        'timeout'       => 15,
+        'ignore_errors' => true, // read 304/429 bodies+headers instead of failing
+    ]]);
+    $http_response_header = [];
+    $body = @file_get_contents($url, false, $ctx);
+    $respHeaders = function_exists('http_get_last_response_headers')
+        ? (http_get_last_response_headers() ?? [])
+        : $http_response_header;
+
+    $status = 0;
+    $newEtag = null;
+    $retryAfter = null;
+    foreach ($respHeaders as $h) {
+        if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) {
+            $status = (int) $m[1]; // last status line wins (after redirects)
+        } elseif (stripos($h, 'etag:') === 0) {
+            $newEtag = trim(substr($h, 5));
+        } elseif (stripos($h, 'retry-after:') === 0) {
+            $retryAfter = (int) trim(substr($h, 12));
+        }
+    }
+    return ['status' => $status, 'body' => $body === false ? null : $body, 'etag' => $newEtag, 'retry_after' => $retryAfter];
+}
+
+/** Reduce upstream events_list rows to what the picker needs, entity-decoded. */
+function idoltrackNormalize(array $rows): array
+{
+    $dec = fn($s): string => html_entity_decode(trim((string) $s), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $out = [];
+    foreach ($rows as $r) {
+        if (!is_array($r) || empty($r['id']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($r['start_date'] ?? ''))) {
+            continue;
+        }
+        $end = (string) ($r['end_date'] ?? '');
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $end) || $end < $r['start_date']) {
+            $end = $r['start_date'];
+        }
+        $slug = (string) ($r['slug'] ?? '');
+        $out[] = [
+            'id'           => (int) $r['id'],
+            'slug'         => preg_match('/^[a-z0-9-]{1,200}$/', $slug) ? $slug : null,
+            'name'         => $dec($r['name'] ?? ''),
+            'start_date'   => $r['start_date'],
+            'end_date'     => $end,
+            'venue'        => implode(' / ', array_filter(array_map(fn($v) => $dec($v['name'] ?? ''), (array) ($r['venues'] ?? [])))),
+            'artists'      => array_values(array_filter(array_map(fn($a) => $dec($a['name'] ?? ''), (array) ($r['artists'] ?? [])))),
+            'is_cancelled' => !empty($r['is_cancelled']),
+            'is_postponed' => !empty($r['is_postponed']),
+        ];
+    }
+    usort($out, fn($a, $b) => [$b['start_date'], $a['name']] <=> [$a['start_date'], $b['name']]);
+    return $out;
+}
+
+/** Atomic cache write (temp file + rename) so concurrent readers never see half a file. */
+function idoltrackWriteCache(string $file, array $data): void
+{
+    if (!is_dir(dirname($file)) && !@mkdir(dirname($file), 0755, true)) {
+        return; // cache is best-effort
+    }
+    $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (@file_put_contents($tmp, json_encode($data, JSON_UNESCAPED_UNICODE)) !== false) {
+        if (!@rename($tmp, $file)) {
+            @unlink($tmp);
+        }
+    }
 }
 
 // --- Budgets / Spending Goals ---
