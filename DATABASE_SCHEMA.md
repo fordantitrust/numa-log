@@ -133,6 +133,16 @@ Monthly spending limits per scope, with a recurring default plus per-month overr
 >
 > Spending is computed per calendar month (`strftime('%Y-%m', order_date)`). Group/company/member scopes reuse the same membership-aware joins (`is_primary = 1`, date-bounded) as the By-Group / By-Company / By-Member reports. Colour status: `ok` when `pct < warn_pct`, `near` when `warn_pct ≤ pct < danger_pct`, `over` when `pct ≥ danger_pct`.
 
+### `app_settings` (v15)
+Installation-wide options, managed on `settings.php` (admin only). A missing row means "use the default", so no rows are seeded.
+| Column | Type | Description |
+|--------|------|-------------|
+| key | TEXT PK | Setting name. The whitelist and defaults live in `settingDefaults()` in `api.php` |
+| value | TEXT | Stored value (boolean settings use `'0'` / `'1'`) |
+| updated_at | TEXT | Last change |
+
+Keys: `idoltrack_enabled` (default `'1'`) shows or hides Import from Idol Track on `events.php`.
+
 ### `users`
 | Column | Type | Description |
 |--------|------|-------------|

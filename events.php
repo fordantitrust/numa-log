@@ -1,4 +1,4 @@
-<?php require __DIR__ . '/config.php'; requireAuth(); ?>
+<?php require __DIR__ . '/config.php'; requireAuth(); $idoltrackOn = idoltrackEnabled(); ?>
 <!DOCTYPE html>
 <html lang="<?= currentLang() ?>">
 <head>
@@ -40,9 +40,11 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                 <div class="card-header py-2 d-flex justify-content-between align-items-center">
                     <strong><i class="bi bi-calendar-event"></i> <?= t('events.title') ?></strong>
                     <div class="d-flex gap-1">
+                        <?php if ($idoltrackOn): ?>
                         <button class="btn btn-outline-primary btn-sm" onclick="openIdoltrack()">
                             <i class="bi bi-cloud-download"></i> <?= t('events.idoltrack_import') ?>
                         </button>
+                        <?php endif; ?>
                         <button class="btn btn-primary btn-sm" onclick="showForm()">
                             <i class="bi bi-plus-lg"></i> <?= t('events.add') ?>
                         </button>
@@ -140,7 +142,8 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
     </div>
 </div>
 
-<!-- Idol Track Import Modal -->
+<?php if ($idoltrackOn): ?>
+<!-- Idol Track Import Modal (hidden when switched off in Settings) -->
 <div class="modal fade" id="idoltrackModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
@@ -172,6 +175,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
@@ -205,6 +209,7 @@ const fmt = n => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maxi
 const dateRange = ev => ev.end_date && ev.end_date !== ev.event_date
     ? `${ev.event_date} – ${ev.end_date}` : ev.event_date;
 const IDOLTRACK_URL = <?= json_encode(IDOLTRACK_BASE_URL) ?>;
+const IDOLTRACK_ENABLED = <?= json_encode($idoltrackOn) ?>; // Settings → Import from Idol Track
 let allEvents = [];
 let ticketTypesCount = 0;
 
@@ -255,7 +260,7 @@ function renderTable() {
         return `<tr>
             <td class="text-nowrap">${dateRange(ev)}${autoBtn}</td>
             <td>
-                <strong>${escHtml(ev.name)}</strong>${ev.idoltrack_slug ? ` <a href="${IDOLTRACK_URL}/event/${encodeURIComponent(ev.idoltrack_slug)}" target="_blank" rel="noopener" class="text-decoration-none small" title="Idol Track"><i class="bi bi-box-arrow-up-right"></i></a>` : ''}
+                <strong>${escHtml(ev.name)}</strong>${IDOLTRACK_ENABLED && ev.idoltrack_slug ? ` <a href="${IDOLTRACK_URL}/event/${encodeURIComponent(ev.idoltrack_slug)}" target="_blank" rel="noopener" class="text-decoration-none small" title="Idol Track"><i class="bi bi-box-arrow-up-right"></i></a>` : ''}
                 ${ev.description ? `<div class="stat-muted">${escHtml(ev.description)}</div>` : ''}
             </td>
             <td class="text-center">
@@ -324,8 +329,10 @@ async function saveEvent() {
     body.append('description', $('eDesc').value);
     body.append('is_free_entry', $('eFree').checked ? '1' : '0');
     body.append('is_not_attended', $('eNotAttended').checked ? '1' : '0');
-    body.append('idoltrack_id', $('eItId').value || '0');
-    body.append('idoltrack_slug', $('eItSlug').value);
+    if (IDOLTRACK_ENABLED) { // when off, omit the fields so the server keeps any existing link
+        body.append('idoltrack_id', $('eItId').value || '0');
+        body.append('idoltrack_slug', $('eItSlug').value);
+    }
 
     const res = await fetch('api.php', { method: 'POST', body }).then(r => r.json());
     if (res.error) { alert(res.error); return; }
@@ -376,7 +383,7 @@ let itEvents = null;   // loaded once per page view (server caches upstream for 
 function setIdoltrackSource(id, slug) {
     $('eItId').value = id || '';
     $('eItSlug').value = slug || '';
-    $('eItSource').classList.toggle('d-none', !id);
+    $('eItSource').classList.toggle('d-none', !id || !IDOLTRACK_ENABLED);
     const link = $('eItLink');
     if (slug) {
         link.href = `${IDOLTRACK_URL}/event/${encodeURIComponent(slug)}`;
@@ -485,8 +492,10 @@ function pickIdoltrack(id) {
 }
 
 let itSearchTimer;
-$('itSearch').addEventListener('input', () => { clearTimeout(itSearchTimer); itSearchTimer = setTimeout(renderIdoltrack, 150); });
-document.querySelectorAll('input[name="itWhen"]').forEach(r => r.addEventListener('change', renderIdoltrack));
+if (IDOLTRACK_ENABLED) {
+    $('itSearch').addEventListener('input', () => { clearTimeout(itSearchTimer); itSearchTimer = setTimeout(renderIdoltrack, 150); });
+    document.querySelectorAll('input[name="itWhen"]').forEach(r => r.addEventListener('change', renderIdoltrack));
+}
 
 function escHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
 function escJs(s) { return (s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }

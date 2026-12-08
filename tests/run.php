@@ -504,6 +504,11 @@ $missingEv = array_diff(['idoltrack_id', 'idoltrack_slug'], $evCols);
 if (empty($missingEv)) pass('events.idoltrack_id / idoltrack_slug columns present');
 else                   fail('events.idoltrack_id / idoltrack_slug columns present', 'missing: ' . implode(',', $missingEv));
 
+// 0i. app_settings table exists (v15)
+$hasSettings = (bool) $migPdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='app_settings'")->fetchColumn();
+if ($hasSettings) pass('app_settings table present');
+else              fail('app_settings table present', 'table missing');
+
 // 0f. Auto-backup file present
 $backupFiles = glob($TEST_BACKUP . '/pre-v5-*.sqlite') ?: [];
 if (count($backupFiles) >= 1) pass('Auto-backup file created (pre-v5-*.sqlite)');
@@ -1904,6 +1909,63 @@ assertStatus('event_save rejects a malformed idoltrack_slug', apiPost($BASE_URL,
 
 // 12i. Cleanup
 apiPost($BASE_URL, 'event_delete', ['id' => $itEventId], $CSRF, $COOKIE_FILE);
+
+// 12j. Settings switch: default on; admin can turn it off
+assertJson('setting_list defaults idoltrack_enabled=1', apiGet($BASE_URL, 'setting_list', [], $COOKIE_FILE), 200, function ($d) {
+    if (empty($d['can_manage'])) return 'Expected can_manage=true for admin';
+    return ($d['settings']['idoltrack_enabled'] ?? null) === '1' ? null : 'Expected idoltrack_enabled=1';
+});
+assertStatus('setting_save rejects an unknown key', apiPost($BASE_URL, 'setting_save', ['key' => 'nope', 'value' => '1'], $CSRF, $COOKIE_FILE), 400);
+assertStatus('setting_save rejects a non-0/1 value', apiPost($BASE_URL, 'setting_save', ['key' => 'idoltrack_enabled', 'value' => 'yes'], $CSRF, $COOKIE_FILE), 400);
+assertStatus('settings.php opens for admin', httpGet("{$BASE_URL}/settings.php", $COOKIE_FILE), 200);
+
+// Linked event to check that saving while off keeps the link
+$itOffId = (int) (json_decode(apiPost($BASE_URL, 'event_save', [
+    'name' => 'Linked before off', 'event_date' => '2026-11-20', 'idoltrack_id' => '9001', 'idoltrack_slug' => 'fixture-single-day-live',
+], $CSRF, $COOKIE_FILE)['body'], true)['id'] ?? 0);
+
+assertJson('setting_save turns Idol Track off', apiPost($BASE_URL, 'setting_save', ['key' => 'idoltrack_enabled', 'value' => '0'], $CSRF, $COOKIE_FILE), 200, function ($d) {
+    return !empty($d['success']) ? null : 'Expected success';
+});
+
+// 12k. While off: API refuses, page hides the button, event_save ignores the fields
+assertStatus('idoltrack_events → 403 while turned off', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 403);
+$evPage = httpGet("{$BASE_URL}/events.php", $COOKIE_FILE);
+if ($evPage['status'] === 200 && !str_contains($evPage['body'], 'onclick="openIdoltrack()"') && !str_contains($evPage['body'], 'id="idoltrackModal"')) {
+    pass('events.php hides the import button and picker while off');
+} else {
+    fail('events.php hides the import button and picker while off', 'button or modal still rendered (HTTP ' . $evPage['status'] . ')');
+}
+apiPost($BASE_URL, 'event_save', [
+    'id' => $itOffId, 'name' => 'Linked before off', 'event_date' => '2026-11-20', 'idoltrack_id' => '0',
+], $CSRF, $COOKIE_FILE);
+assertJson('event_save ignores idoltrack_* while off (link kept)', apiGet($BASE_URL, 'event_list', [], $COOKIE_FILE), 200, function ($d) use ($itOffId) {
+    foreach ($d['events'] ?? [] as $e) {
+        if ((int) $e['id'] === $itOffId) return $e['idoltrack_id'] === 9001 ? null : 'Link was cleared while the feature was off';
+    }
+    return 'Event not found';
+});
+
+// 12l. Non-admin cannot change settings
+$setUserCookie = tempnam(sys_get_temp_dir(), 'numa_user3_');
+usersApiPost($BASE_URL, 'save', [
+    'username' => 'testuser3', 'display_name' => 'Test User 3', 'password' => 'UserPassword123!', 'role' => 'user',
+], $CSRF, $COOKIE_FILE);
+$setUserCsrf = extractCsrfToken(httpGet("{$BASE_URL}/login.php", $setUserCookie)['body']);
+httpPost("{$BASE_URL}/login.php", ['username' => 'testuser3', 'password' => 'UserPassword123!', 'csrf_token' => $setUserCsrf], $setUserCookie);
+$setUserCsrf = extractCsrfToken(httpGet("{$BASE_URL}/events.php", $setUserCookie)['body']) ?: $setUserCsrf;
+assertJson('Non-admin setting_save → 403', apiPost($BASE_URL, 'setting_save', ['key' => 'idoltrack_enabled', 'value' => '1'], $setUserCsrf, $setUserCookie), 403, function ($d) {
+    return ($d['error'] ?? '') === 'Admin access required' ? null : 'Expected admin error, got: ' . ($d['error'] ?? 'none');
+});
+$setUserPage = httpGet("{$BASE_URL}/settings.php", $setUserCookie);
+if ($setUserPage['status'] === 302) pass('Non-admin settings.php → redirect');
+else                                fail('Non-admin settings.php → redirect', 'HTTP ' . $setUserPage['status']);
+unlink($setUserCookie);
+
+// 12m. Turn it back on; cleanup
+apiPost($BASE_URL, 'setting_save', ['key' => 'idoltrack_enabled', 'value' => '1'], $CSRF, $COOKIE_FILE);
+assertStatus('idoltrack_events works again after turning on', apiGet($BASE_URL, 'idoltrack_events', [], $COOKIE_FILE), 200);
+apiPost($BASE_URL, 'event_delete', ['id' => $itOffId], $CSRF, $COOKIE_FILE);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SUMMARY

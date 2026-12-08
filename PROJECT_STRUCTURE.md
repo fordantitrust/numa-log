@@ -20,6 +20,7 @@ numa-log/
 ├── idols.php                     # Idol entity tree + membership management
 ├── types.php                     # Type categories (is_ticket, exclude_from_reports) + item presets card
 ├── users.php                     # User management (admin only)
+├── settings.php                  # App settings (admin only) — e.g. Import from Idol Track on/off
 ├── backup.php                    # Backup & restore management (admin only)
 ├── backup_upload.php             # Backup file upload handler
 ├── login.php                     # Login page (brute-force protected)
@@ -55,7 +56,9 @@ numa-log/
 │   ├── v10_ticket_tracking.php   # type_categories.is_ticket + events.is_free_entry
 │   ├── v11_event_not_attended.php # events.is_not_attended
 │   ├── v12_exclude_from_reports.php # type_categories.exclude_from_reports
-│   └── v13_item_presets.php      # item_presets table
+│   ├── v13_item_presets.php      # item_presets table
+│   ├── v14_event_source.php      # events.idoltrack_id / idoltrack_slug
+│   └── v15_app_settings.php      # app_settings table
 │
 ├── tests/
 │   ├── run.php                   # Integration test suite (php tests/run.php)

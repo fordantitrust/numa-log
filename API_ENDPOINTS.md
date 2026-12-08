@@ -773,7 +773,7 @@ Create or update a named event.
 | `description` | string | Optional description |
 | `is_free_entry` | bool | (v1.9.15) `1` marks the event as free entry (excluded from missing-ticket detection) |
 | `is_not_attended` | bool | (v1.9.16) `1` marks the event as not attended (excluded from missing-ticket detection); clears `is_free_entry` server-side if both are sent |
-| `idoltrack_id` | int | (v1.14.0) Idol Track source event id. **Omit** to keep the current link, `0` to remove it |
+| `idoltrack_id` | int | (v1.14.0) Idol Track source event id. **Omit** to keep the current link, `0` to remove it. Ignored while Idol Track import is turned off in Settings (v1.15.0) |
 | `idoltrack_slug` | string | (v1.14.0) Idol Track slug (`[a-z0-9-]`, otherwise HTTP 400). Used only when `idoltrack_id > 0` |
 | `csrf_token` | string | CSRF token |
 
@@ -852,6 +852,32 @@ Link all currently-unassigned items whose `event_date` falls within the event's 
 ```
 
 `venue` joins all venue names with ` / `. `linked_event_id` is the first local `events.id` imported from this Idol Track event, or `null`.
+
+(v1.15.0) Returns **403** `{ "error": "Idol Track import is turned off in Settings" }` when the `idoltrack_enabled` setting is `0`.
+
+---
+
+## Settings (`api.php`)
+
+(v1.15.0) Installation-wide options stored in `app_settings`. Managed on `settings.php`.
+
+### `setting_list` — GET
+
+All known settings with defaults filled in.
+
+```json
+{ "settings": { "idoltrack_enabled": "1" }, "can_manage": true }
+```
+
+### `setting_save` — POST
+
+**Admin only** (anyone when `AUTH_ENABLED` is off); otherwise HTTP 403.
+
+**POST Body:** `key` (must be a known setting, otherwise HTTP 400), `value` (`0` or `1`, otherwise HTTP 400), `csrf_token`
+
+```json
+{ "success": true, "key": "idoltrack_enabled", "value": "0" }
+```
 
 ---
 

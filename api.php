@@ -67,6 +67,8 @@ try {
         'event_bulk_assign' => handleEventBulkAssign($pdo),
         'event_auto_assign' => handleEventAutoAssign($pdo),
         'idoltrack_events' => handleIdoltrackEvents($pdo),
+        'setting_list' => handleSettingList(),
+        'setting_save' => handleSettingSave(),
         'budget_list' => handleBudgetList($pdo),
         'budget_save' => handleBudgetSave($pdo),
         'budget_delete' => handleBudgetDelete($pdo),
@@ -1903,7 +1905,8 @@ function handleEventSave(PDO $pdo): void
 
     // Idol Track source link (v14). Absent = leave as is (an edit that doesn't
     // know about the link must not wipe it); idoltrack_id <= 0 = unlink.
-    $hasSource = array_key_exists('idoltrack_id', $_POST);
+    // Ignored while the feature is switched off, so the link is kept as is.
+    $hasSource = idoltrackEnabled() && array_key_exists('idoltrack_id', $_POST);
     $itId = null;
     $itSlug = null;
     if ($hasSource && (int) $_POST['idoltrack_id'] > 0) {
@@ -2069,6 +2072,9 @@ function handleEventAutoAssign(PDO $pdo): void
  */
 function handleIdoltrackEvents(PDO $pdo): void
 {
+    if (!idoltrackEnabled()) {
+        jsonResponse(['error' => 'Idol Track import is turned off in Settings'], 403);
+    }
     $ttl       = 600;
     $cacheFile = CACHE_DIR . '/idoltrack_events.json';
     $cache     = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : null;
@@ -2210,6 +2216,44 @@ function idoltrackWriteCache(string $file, array $data): void
             @unlink($tmp);
         }
     }
+}
+
+// --- App settings (settings.php) ---
+// Whitelist of editable keys → their default. Inlined (not a file-level const) for
+// the same reason as the budget arrays below: dispatch runs before mid-file consts.
+function settingDefaults(): array
+{
+    return [
+        'idoltrack_enabled' => '1', // Import from Idol Track on events.php
+    ];
+}
+
+/** GET ?action=setting_list → { settings: {key: value}, can_manage } (defaults filled in) */
+function handleSettingList(): void
+{
+    $out = [];
+    foreach (settingDefaults() as $key => $default) {
+        $out[$key] = getAppSetting($key, $default);
+    }
+    jsonResponse(['settings' => $out, 'can_manage' => canManageSettings()]);
+}
+
+/** POST setting_save: key, value — admin only (anyone when AUTH_ENABLED is off). Boolean keys take 0/1. */
+function handleSettingSave(): void
+{
+    if (!canManageSettings()) {
+        jsonResponse(['error' => 'Admin access required'], 403);
+    }
+    $key   = (string) ($_POST['key'] ?? '');
+    $value = (string) ($_POST['value'] ?? '');
+    if (!array_key_exists($key, settingDefaults())) {
+        jsonResponse(['error' => 'Unknown setting'], 400);
+    }
+    if (!in_array($value, ['0', '1'], true)) {
+        jsonResponse(['error' => 'Value must be 0 or 1'], 400);
+    }
+    setAppSetting($key, $value);
+    jsonResponse(['success' => true, 'key' => $key, 'value' => $value]);
 }
 
 // --- Budgets / Spending Goals ---

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 date_default_timezone_set('Asia/Bangkok');
 
-define('APP_VERSION', '1.14.0');
-const DB_SCHEMA_VERSION = 14;
+define('APP_VERSION', '1.15.0');
+const DB_SCHEMA_VERSION = 15;
 
 // Use data/ directory if it exists (Docker), otherwise use project root
 $dataDir = is_dir(__DIR__ . '/data') ? __DIR__ . '/data' : __DIR__;
@@ -172,6 +172,11 @@ function initDB(): void
     if ($currentVer < 14) {
         require_once __DIR__ . '/migrations/v14_event_source.php';
         runMigrationV14($pdo);
+        $currentVer = 14;
+    }
+    if ($currentVer < 15) {
+        require_once __DIR__ . '/migrations/v15_app_settings.php';
+        runMigrationV15($pdo);
     }
 }
 
@@ -288,6 +293,50 @@ function requireAdmin(): void
         echo json_encode(['error' => 'Admin access required']);
         exit;
     }
+}
+
+// --- App settings (v15) ---
+// Installation-wide options in the app_settings table, managed on settings.php.
+// A missing row means "use the default" passed by the caller.
+
+/** Admins manage settings; with AUTH_ENABLED off (single-user mode) anyone can. */
+function canManageSettings(): bool
+{
+    if (!AUTH_ENABLED) {
+        return true;
+    }
+    $user = currentUser();
+    return $user !== null && $user['role'] === 'admin';
+}
+
+/** @return array<string,string> every stored setting, loaded once per request */
+function appSettings(bool $reload = false): array
+{
+    static $cache = null;
+    if ($cache === null || $reload) {
+        $cache = getDB()->query("SELECT key, value FROM app_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+    return $cache;
+}
+
+function getAppSetting(string $key, string $default): string
+{
+    return appSettings()[$key] ?? $default;
+}
+
+function setAppSetting(string $key, string $value): void
+{
+    getDB()->prepare("
+        INSERT INTO app_settings (key, value, updated_at) VALUES (:k, :v, datetime('now','localtime'))
+        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+    ")->execute([':k' => $key, ':v' => $value]);
+    appSettings(true);
+}
+
+/** Import from Idol Track on events.php (default: on). */
+function idoltrackEnabled(): bool
+{
+    return getAppSetting('idoltrack_enabled', '1') === '1';
 }
 
 // CSRF protection

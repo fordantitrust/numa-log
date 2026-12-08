@@ -20,6 +20,7 @@ return [
     'nav.report'    => 'Report',
     'nav.users'     => 'Users',
     'nav.backup'    => 'Backup',
+    'nav.settings'  => 'Settings',
     'nav.help'      => 'Help',
     'nav.logout'    => 'Logout',
     'nav.import'    => 'Import',
@@ -672,4 +673,13 @@ return [
     'date.months_long'  => ['January','February','March','April','May','June','July','August','September','October','November','December'],
     'date.weekdays'     => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
     'date.weekdays_long'=> ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+
+    // ── Settings (settings.php, admin only) ───────────────────────────────
+    'settings.title'             => 'Settings',
+    'settings.integrations'      => 'Integrations',
+    'settings.idoltrack_enabled' => 'Import from Idol Track',
+    'settings.idoltrack_hint'    => 'Shows an "Import from Idol Track" button on the Events page for picking events from the public Idol Track calendar (Thai idol live events). Turn it off if you don\'t use it. Events already imported are kept.',
+    'settings.applies_to_all'    => 'Settings apply to every user of this installation.',
+    'settings.saved'             => 'Saved',
+    'settings.save_failed'       => 'Could not save the setting.',
 ];

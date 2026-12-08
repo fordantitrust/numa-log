@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Shared top navbar partial — include after setting:
- *   $navActive  string  current page key: dashboard|report|budget|items|events|idols|types|users|backup|help
+ *   $navActive  string  current page key: dashboard|report|budget|items|events|idols|types|users|backup|settings|help
  *   $navIcon    string  bootstrap-icons class for the brand, without the "bi-" prefix removed (e.g. 'bi-list-ul')
  *   $navTitle   string  brand title text (already translated/escaped by the caller)
  *   $navExtra   string  (optional) raw HTML inserted after the main links, before the admin dropdown
@@ -53,6 +53,9 @@ $navUser = currentUser();
                     <?php if ($navActive !== 'backup'): ?>
                     <li><a class="dropdown-item" href="backup.php"><i class="bi bi-database"></i> <?= t('nav.backup') ?></a></li>
                     <?php endif; ?>
+                    <?php if ($navActive !== 'settings'): ?>
+                    <li><a class="dropdown-item" href="settings.php"><i class="bi bi-gear"></i> <?= t('nav.settings') ?></a></li>
+                    <?php endif; ?>
                     <li><hr class="dropdown-divider"></li>
                     <?php endif; ?>
                     <?php if ($navActive !== 'help'): ?>
@@ -62,6 +65,8 @@ $navUser = currentUser();
                     <li><a class="dropdown-item text-danger" href="login.php?action=logout"><i class="bi bi-box-arrow-right"></i> <?= t('nav.logout') ?></a></li>
                 </ul>
             </div>
+            <?php elseif (!AUTH_ENABLED): ?>
+            <a href="settings.php" class="<?= $navActive === 'settings' ? 'btn btn-light btn-sm text-dark' : 'btn btn-outline-light btn-sm' ?>" title="<?= htmlspecialchars(t('nav.settings')) ?>"><i class="bi bi-gear"></i></a>
             <?php endif; ?>
         </div>
         </div>

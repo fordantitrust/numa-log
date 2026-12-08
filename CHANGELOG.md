@@ -4,6 +4,24 @@ All notable changes to Numa Log are documented here.
 
 ---
 
+## v1.15.0 (2026-12-08)
+
+### Settings
+
+- New **Settings** page (`settings.php`). Admins open it from the user menu, and when `AUTH_ENABLED` is off it has a gear button in the navbar. Each switch saves as soon as you flip it.
+- First option: **Import from Idol Track** (on by default). Turning it off hides the import button, the picker and the links back to Idol Track on the Events page, and the API refuses `idoltrack_events`. Imported events and their stored links are kept, so turning it back on restores everything.
+
+### Database
+
+- Schema **v15**: new `app_settings` key/value table for installation-wide options. A missing key means the default, so nothing is seeded.
+
+### API
+
+- New `setting_list` (GET) and `setting_save` (POST, admin only).
+- While Idol Track import is off, `idoltrack_events` returns **403** and `event_save` ignores the `idoltrack_*` fields.
+
+---
+
 ## v1.14.0 (2026-12-07)
 
 ### Events
