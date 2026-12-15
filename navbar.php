@@ -2,73 +2,86 @@
 
 declare(strict_types=1);
 
-/**
- * Shared top navbar partial — include after setting:
- *   $navActive  string  current page key: dashboard|report|budget|items|events|idols|types|users|backup|settings|help
- *   $navIcon    string  bootstrap-icons class for the brand, without the "bi-" prefix removed (e.g. 'bi-list-ul')
- *   $navTitle   string  brand title text (already translated/escaped by the caller)
- *   $navExtra   string  (optional) raw HTML inserted after the main links, before the admin dropdown
- *
- * Requires config.php to already be loaded (t(), currentUser(), langSwitcher(), etc).
- */
-
 $navLinks = [
-    'dashboard' => ['index.php', 'bi-speedometer2', 'nav.dashboard'],
-    'report'    => ['report.php', 'bi-bar-chart-line', 'nav.report'],
-    'budget'    => ['budget.php', 'bi-piggy-bank', 'nav.budget'],
+    'dashboard' => ['index.php', 'bi-house', 'nav.dashboard'],
     'items'     => ['items.php', 'bi-list-ul', 'nav.items'],
     'events'    => ['events.php', 'bi-calendar-event', 'nav.events'],
+    'report'    => ['report.php', 'bi-bar-chart-line', 'nav.report'],
+    'budget'    => ['budget.php', 'bi-piggy-bank', 'nav.budget'],
     'idols'     => ['idols.php', 'bi-people', 'nav.idols'],
     'types'     => ['types.php', 'bi-tags', 'nav.types'],
+    'presets'   => ['presets.php', 'bi-lightning-charge', 'presets.title'],
 ];
 $navUser = currentUser();
+if (AUTH_ENABLED && ($navUser['role'] ?? '') === 'admin') {
+    $navLinks['users'] = ['users.php', 'bi-person-gear', 'nav.users'];
+}
+if (canManageSettings()) {
+    $navLinks['settings'] = ['settings.php', 'bi-gear', 'nav.settings'];
+}
+$primaryLinks = array_intersect_key($navLinks, array_flip(['dashboard', 'items', 'events', 'report']));
+$navSections = [
+    'daily'    => ['dashboard', 'items', 'events'],
+    'insights' => ['report', 'budget'],
+    'data'     => ['idols', 'types', 'presets'],
+    'admin'    => ['users', 'settings'],
+];
+$helpLink = [currentLang() === 'th' ? 'help.php' : 'help_en.php', 'bi-question-circle', 'nav.help'];
+$renderNavLink = static function (string $key, array $link) use ($navActive): void {
+    [$href, $icon, $label] = $link;
+    ?>
+    <a class="nl-nav-link" href="<?= $href ?>" <?= $key === $navActive ? 'aria-current="page"' : '' ?>>
+        <i class="bi <?= $icon ?>" aria-hidden="true"></i><span><?= t($label) ?></span>
+    </a>
+    <?php
+};
 ?>
-<nav class="navbar navbar-expand-lg navbar-dark" style="background:var(--primary)">
-    <div class="container-fluid">
-        <span class="navbar-brand mb-0 h1"><i class="bi <?= $navIcon ?>"></i> <?= $navTitle ?> <span class="badge bg-light text-dark fw-normal" style="font-size:.6rem;vertical-align:middle">v<?= APP_VERSION ?></span></span>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navMain">
-        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-0 ms-lg-auto mt-3 mt-lg-0">
-            <?= langSwitcher() ?>
-            <?php foreach ($navLinks as $key => [$href, $icon, $labelKey]):
-                $cls = ($navActive === $key) ? 'btn btn-light btn-sm me-2 text-dark fw-semibold' : 'btn btn-outline-light btn-sm me-2';
-            ?>
-            <a href="<?= $href ?>" class="<?= $cls ?>"><i class="bi <?= $icon ?>"></i><span> <?= t($labelKey) ?></span></a>
-            <?php endforeach; ?>
-            <?= $navExtra ?? '' ?>
-            <?php if (AUTH_ENABLED && $navUser): ?>
-            <div class="btn-group">
-                <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle"></i><span> <?= htmlspecialchars($navUser['display_name']) ?></span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><span class="dropdown-item-text small text-muted"><?= htmlspecialchars($navUser['username']) ?> (<?= $navUser['role'] ?>)</span></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <?php if ($navUser['role'] === 'admin'): ?>
-                    <?php if ($navActive !== 'users'): ?>
-                    <li><a class="dropdown-item" href="users.php"><i class="bi bi-people-fill"></i> <?= t('nav.users') ?></a></li>
-                    <?php endif; ?>
-                    <?php if ($navActive !== 'backup'): ?>
-                    <li><a class="dropdown-item" href="backup.php"><i class="bi bi-database"></i> <?= t('nav.backup') ?></a></li>
-                    <?php endif; ?>
-                    <?php if ($navActive !== 'settings'): ?>
-                    <li><a class="dropdown-item" href="settings.php"><i class="bi bi-gear"></i> <?= t('nav.settings') ?></a></li>
-                    <?php endif; ?>
-                    <li><hr class="dropdown-divider"></li>
-                    <?php endif; ?>
-                    <?php if ($navActive !== 'help'): ?>
-                    <li><a class="dropdown-item" href="<?= currentLang() === 'th' ? 'help.php' : 'help_en.php' ?>"><i class="bi bi-question-circle"></i> <?= t('nav.help') ?></a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <?php endif; ?>
-                    <li><a class="dropdown-item text-danger" href="login.php?action=logout"><i class="bi bi-box-arrow-right"></i> <?= t('nav.logout') ?></a></li>
-                </ul>
+<header class="nl-top">
+    <span class="nl-brand"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Numa Log</span>
+    <span class="nl-current"><?= $navTitle ?></span>
+</header>
+<aside class="offcanvas-lg offcanvas-bottom nl-sidebar" tabindex="-1" id="nlMenu" aria-labelledby="nlMenuTitle">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5" id="nlMenuTitle"><?= t('nav.more') ?></h2>
+        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#nlMenu" aria-label="<?= t('common.cancel') ?>"></button>
+    </div>
+    <div class="offcanvas-body">
+        <a class="nl-brand d-none d-lg-flex<?= AUTH_ENABLED && $navUser ? ' mb-2' : '' ?>" href="index.php"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i> Numa Log</a>
+        <?php if (AUTH_ENABLED && $navUser): ?>
+            <div class="d-flex align-items-center gap-2 mb-3 px-2 py-2 small text-break">
+                <i class="bi bi-person-circle flex-shrink-0" aria-hidden="true"></i>
+                <span><?= htmlspecialchars($navUser['display_name']) ?></span>
             </div>
-            <?php elseif (!AUTH_ENABLED): ?>
-            <a href="settings.php" class="<?= $navActive === 'settings' ? 'btn btn-light btn-sm text-dark' : 'btn btn-outline-light btn-sm' ?>" title="<?= htmlspecialchars(t('nav.settings')) ?>"><i class="bi bi-gear"></i></a>
+        <?php endif; ?>
+        <nav class="nl-sidebar-links" aria-label="<?= t('nav.more') ?>">
+            <?php foreach ($navSections as $section => $keys):
+                $links = array_intersect_key($navLinks, array_flip($keys));
+                $extra = $section === 'daily' ? ($navExtra ?? '') : '';
+                if (!$links && $extra === '') continue;
+                $desktopOnly = $extra === '' && !array_diff_key($links, $primaryLinks);
+            ?>
+                <div class="nl-nav-section<?= $desktopOnly ? ' d-none d-lg-block' : '' ?>" role="group" aria-labelledby="nl-nav-<?= $section ?>">
+                    <h2 class="nl-nav-section-title" id="nl-nav-<?= $section ?>"><?= t('nav.section_' . $section) ?></h2>
+                    <?php foreach ($links as $key => $link): ?>
+                        <div class="<?= isset($primaryLinks[$key]) ? 'd-none d-lg-block' : '' ?>"><?php $renderNavLink($key, $link); ?></div>
+                    <?php endforeach; ?>
+                    <?= $extra ?>
+                </div>
+            <?php endforeach; ?>
+        </nav>
+        <div class="nl-account">
+            <?= langSwitcher() ?>
+            <?php if (AUTH_ENABLED && $navUser): ?>
+                <a class="nl-nav-link text-danger" href="login.php?action=logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><?= t('nav.logout') ?></a>
             <?php endif; ?>
-        </div>
+            <?php $renderNavLink('help', $helpLink); ?>
+            <small class="text-body-secondary">v<?= APP_VERSION ?></small>
         </div>
     </div>
+</aside>
+<nav class="nl-bottom" aria-label="Numa Log">
+    <?php foreach ($primaryLinks as $key => $link) { $renderNavLink($key, $link); } ?>
+    <button class="nl-nav-link <?= isset($primaryLinks[$navActive]) ? '' : 'nl-nav-active' ?>" type="button" data-bs-toggle="offcanvas" data-bs-target="#nlMenu" aria-controls="nlMenu">
+        <i class="bi bi-three-dots" aria-hidden="true"></i><span><?= t('nav.more') ?></span>
+    </button>
 </nav>

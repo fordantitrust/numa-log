@@ -7,7 +7,7 @@ $me = currentUser();
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('users.title') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -31,47 +31,21 @@ $me = currentUser();
         }
     </style>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
+    <script src="assets/responsive-ui.js?v=<?= APP_VERSION ?>.layout2" defer></script>
 </head>
-<body>
+<body class="nl-redesign nl-users">
 <script>
 window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts.body instanceof FormData) { const t = document.querySelector('meta[name="csrf-token"]')?.content; if (t && !opts.body.has('csrf_token')) opts.body.append('csrf_token', t); } if (!opts.cache) opts.cache = 'no-store'; return origFetch.call(this, url, opts); }; })(window.fetch);
 </script>
 
 <?php $navActive = 'users'; $navIcon = 'bi-people-fill'; $navTitle = t('users.title'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
-    <div class="row g-3">
-        <div class="col-12 col-lg-8">
-            <div class="card">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                    <strong><i class="bi bi-people-fill"></i> <?= t('nav.users') ?></strong>
-                    <?php if ($me['role'] === 'admin'): ?>
-                    <button class="btn btn-primary btn-sm" onclick="showForm()">
-                        <i class="bi bi-plus-lg"></i> <?= t('users.add') ?>
-                    </button>
-                    <?php endif; ?>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th style="width:40px">#</th>
-                                <th><?= t('users.username') ?></th>
-                                <th><?= t('users.display_name') ?></th>
-                                <th><?= t('users.role') ?></th>
-                                <th><?= t('users.last_login') ?></th>
-                                <th style="width:120px"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="userList">
-                            <tr><td colspan="6" class="text-center text-muted py-4"><?= t('common.loading') ?></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-lg-4">
+<main class="container-fluid nl-main nl-workspace py-3 py-lg-4">
+    <h1 class="nl-heading mb-3"><?= t('users.title') ?></h1>
+    <details class="nl-top-panel" open>
+        <summary><?= t('users.current_user') ?> · <?= t('users.change_my_pw') ?></summary>
+        <div class="nl-top-panel-grid">
             <div class="card mb-3">
                 <div class="card-header py-2"><strong><?= t('users.current_user') ?></strong></div>
                 <div class="card-body py-2">
@@ -85,13 +59,16 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                 <div class="card-body py-2">
                     <form id="pwForm">
                         <div class="mb-2">
-                            <input type="password" class="form-control form-control-sm" id="pwCurrent" placeholder="<?= t('users.pw_current') ?>" required>
+                            <label class="form-label small" for="pwCurrent"><?= t('users.pw_current') ?></label>
+                            <input type="password" class="form-control" id="pwCurrent" autocomplete="current-password" required>
                         </div>
                         <div class="mb-2">
-                            <input type="password" class="form-control form-control-sm" id="pwNew" placeholder="<?= t('users.pw_new') ?>" required>
+                            <label class="form-label small" for="pwNew"><?= t('users.pw_new') ?></label>
+                            <input type="password" class="form-control" id="pwNew" autocomplete="new-password" required>
                         </div>
                         <div class="mb-2">
-                            <input type="password" class="form-control form-control-sm" id="pwConfirm" placeholder="<?= t('users.pw_confirm') ?>" required>
+                            <label class="form-label small" for="pwConfirm"><?= t('users.pw_confirm') ?></label>
+                            <input type="password" class="form-control" id="pwConfirm" autocomplete="new-password" required>
                         </div>
                         <button type="button" class="btn btn-primary btn-sm w-100" onclick="changeMyPassword()">
                             <i class="bi bi-key"></i> <?= t('users.change_pw') ?>
@@ -100,12 +77,40 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                 </div>
             </div>
         </div>
+    </details>
+
+    <div class="card">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong><i class="bi bi-people-fill"></i> <?= t('nav.users') ?></strong>
+            <?php if ($me['role'] === 'admin'): ?>
+            <button class="btn btn-primary btn-sm" onclick="showForm()">
+                <i class="bi bi-plus-lg"></i> <?= t('users.add') ?>
+            </button>
+            <?php endif; ?>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 nl-card-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px">#</th>
+                        <th><?= t('users.username') ?></th>
+                        <th><?= t('users.display_name') ?></th>
+                        <th><?= t('users.role') ?></th>
+                        <th><?= t('users.last_login') ?></th>
+                        <th style="width:124px"></th>
+                    </tr>
+                </thead>
+                <tbody id="userList">
+                    <tr><td colspan="6" class="text-center text-muted py-4"><?= t('common.loading') ?></td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
+</main>
 
 <!-- User Form Modal -->
 <div class="modal fade" id="formModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="formTitle"><?= t('users.add') ?></h5>
@@ -147,7 +152,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
+    <div class="modal-dialog modal-sm modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('users.confirm_delete') ?></h5>
@@ -159,7 +164,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
+                <button type="button" class="btn nl-row-action btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
             </div>
         </div>
     </div>
@@ -190,8 +195,8 @@ function renderTable() {
         const isMe = u.id == ME.id;
         const badge = u.role === 'admin' ? '<span class="badge badge-admin">admin</span>' : '<span class="badge badge-user">user</span>';
         const btns = ME.role === 'admin' ? `
-            <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editUser(${u.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-            ${!isMe ? `<button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteUser(${u.id}, '${escJs(u.username)}')" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>` : ''}
+            <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editUser(${u.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
+            ${!isMe ? `<button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteUser(${u.id}, '${escJs(u.username)}')" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>` : ''}
         ` : '';
         return `<tr${isMe ? ' class="table-active"' : ''}>
             <td class="text-muted">${i + 1}</td>

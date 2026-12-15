@@ -3,129 +3,78 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Help - Numa Log</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>คู่มือการใช้งาน - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #7c3aed;
-            --primary-hover: #6d28d9;
-        }
-        body { background: #f3f4f6; font-size: 14px; }
-        .btn-primary { background: var(--primary); border-color: var(--primary); }
-        .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-        .btn-outline-primary { color: var(--primary); border-color: var(--primary); }
-        .btn-outline-primary:hover { background: var(--primary); border-color: var(--primary); }
-        .card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-        .help-hero {
-            background: linear-gradient(135deg, var(--primary), #a78bfa);
-            color: white;
-            padding: 2.5rem 0;
-            margin-bottom: 1.5rem;
-        }
-        .help-hero h1 { font-weight: 700; }
-        .help-hero p { opacity: .85; margin-bottom: 0; }
-        .accordion-button:not(.collapsed) {
-            background: #f3f0ff;
-            color: var(--primary);
-            font-weight: 600;
-        }
-        .accordion-button:focus { box-shadow: 0 0 0 .2rem rgba(124,58,237,.25); }
-        .feature-icon {
-            width: 48px; height: 48px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.4rem; flex-shrink: 0;
-        }
-        .feature-icon-purple { background: #ede9fe; color: #7c3aed; }
-        .feature-icon-pink { background: #fce7f3; color: #db2777; }
-        .feature-icon-blue { background: #dbeafe; color: #2563eb; }
-        .feature-icon-green { background: #d1fae5; color: #059669; }
-        .feature-icon-amber { background: #fef3c7; color: #d97706; }
-        .feature-icon-red { background: #fee2e2; color: #dc2626; }
-        .feature-icon-cyan { background: #cffafe; color: #0891b2; }
-        .toc-link { color: var(--primary); text-decoration: none; padding: 6px 12px; display: block; border-radius: 6px; font-size: 13px; }
-        .toc-link:hover { background: #f3f0ff; color: var(--primary-hover); }
-        .toc-link i { width: 20px; text-align: center; }
-        .shortcut-key {
-            display: inline-block; background: #e5e7eb; color: #374151;
-            padding: 1px 8px; border-radius: 4px; font-size: 12px;
-            font-family: monospace; border: 1px solid #d1d5db;
-        }
-        .tip-box {
-            background: #fffbeb; border-left: 4px solid #f59e0b;
-            padding: 12px 16px; border-radius: 0 8px 8px 0;
-            font-size: 13px; margin: 12px 0;
-        }
-        .warning-box {
-            background: #fef2f2; border-left: 4px solid #ef4444;
-            padding: 12px 16px; border-radius: 0 8px 8px 0;
-            font-size: 13px; margin: 12px 0;
-        }
-        .step-number {
-            width: 28px; height: 28px; border-radius: 50%;
-            background: var(--primary); color: white;
-            display: inline-flex; align-items: center; justify-content: center;
-            font-size: 13px; font-weight: 700; flex-shrink: 0;
-        }
-        .help-table th { background: #f9fafb; font-size: 13px; }
-        .help-table td { font-size: 13px; vertical-align: middle; }
-        .nav-section { position: sticky; top: 1rem; }
-        @media (max-width: 991px) {
-            .nav-section { position: static; margin-bottom: 1rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
+    <link rel="stylesheet" href="assets/help.css?v=<?= APP_VERSION ?>.layout2">
 </head>
-<body>
+<body class="nl-redesign nl-help">
 
 <?php $navActive = 'help'; $navIcon = 'bi-stars'; $navTitle = 'Numa Log'; require __DIR__ . '/navbar.php'; ?>
 
-<!-- Hero Section -->
-<div class="help-hero">
-    <div class="container">
-        <h1><i class="bi bi-question-circle"></i> Help & Guide</h1>
-        <p>คู่มือการใช้งาน Numa Log &mdash; ระบบบันทึกและวิเคราะห์ข้อมูลการซื้อสินค้าไอดอล</p>
-    </div>
-</div>
-
-<div class="container pb-5">
-    <div class="row">
-
-        <!-- Sidebar: Table of Contents -->
-        <div class="col-lg-3 mb-3">
-            <div class="card nav-section">
-                <div class="card-body p-2">
-                    <div class="fw-bold text-muted small px-3 py-2">MENU</div>
-                    <a href="#getting-started" class="toc-link"><i class="bi bi-rocket-takeoff"></i> เริ่มต้นใช้งาน</a>
-                    <a href="#items" class="toc-link"><i class="bi bi-list-ul"></i> จัดการรายการ</a>
-                    <a href="#reports" class="toc-link"><i class="bi bi-bar-chart-line"></i> รายงาน</a>
-                    <a href="#budget" class="toc-link"><i class="bi bi-piggy-bank"></i> งบประมาณ</a>
-                    <a href="#events" class="toc-link"><i class="bi bi-calendar-event"></i> จัดการอีเวนต์</a>
-                    <a href="#idols" class="toc-link"><i class="bi bi-people"></i> จัดการไอดอล</a>
-                    <a href="#types" class="toc-link"><i class="bi bi-tags"></i> จัดการประเภท</a>
-                    <a href="#users" class="toc-link"><i class="bi bi-person-gear"></i> จัดการผู้ใช้</a>
-                    <a href="#backup" class="toc-link"><i class="bi bi-database"></i> สำรอง/กู้คืน</a>
-                    <a href="#import" class="toc-link"><i class="bi bi-file-earmark-excel"></i> นำเข้า Excel</a>
-                    <a href="#roles" class="toc-link"><i class="bi bi-shield-lock"></i> สิทธิ์การใช้งาน</a>
-                    <a href="#faq" class="toc-link"><i class="bi bi-chat-dots"></i> FAQ</a>
-                </div>
+<main class="container-fluid nl-main nl-help-main py-3 py-lg-4" id="help-top">
+    <header class="nl-help-intro">
+        <div class="nl-help-intro-copy">
+            <h1 class="nl-heading mb-2">คู่มือการใช้งาน</h1>
+            <p>ค้นหาวิธีบันทึกรายการซื้อ ตรวจสอบยอดใช้จ่าย และจัดการข้อมูลไอดอลใน Numa Log</p>
+        </div>
+        <div class="nl-help-search" role="search" hidden>
+            <label for="help-search">ค้นหาในคู่มือ</label>
+            <div class="nl-help-input">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input class="form-control" id="help-search" type="search" placeholder="ลองค้นหา “พรีเซ็ต”, “งบประมาณ” หรือ “Excel”" autocomplete="off" aria-controls="help-results">
             </div>
         </div>
+        <section id="help-results" class="nl-help-results" aria-labelledby="help-results-title" hidden>
+            <h2 class="h6 mb-2" id="help-results-title">ผลการค้นหา</h2>
+            <p id="help-result-status" class="visually-hidden" role="status"></p>
+            <p class="mb-0" id="help-empty" hidden>ไม่พบหัวข้อที่ตรงกัน ลองใช้คำที่สั้นลงหรือเปลี่ยนคำค้น</p>
+            <ul class="list-unstyled mb-0" id="help-result-list"></ul>
+        </section>
+    </header>
 
-        <!-- Main Content -->
-        <div class="col-lg-9">
+    <nav class="nl-help-shortcuts" aria-label="สารบัญ">
+        <a href="#itemAdd"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>เพิ่มรายการซื้อ</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <a href="#budgetManage"><i class="bi bi-piggy-bank" aria-hidden="true"></i><span>ตั้งงบประมาณ</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <a href="#faq"><i class="bi bi-chat-dots" aria-hidden="true"></i><span>คำถามที่พบบ่อย</span><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </nav>
 
+    <div class="nl-help-layout">
+        <aside class="nl-help-sidebar">
+            <details class="nl-help-toc" id="help-toc">
+                <summary>ดูหัวข้อทั้งหมด</summary>
+                <nav aria-label="สารบัญ">
+                    <a href="#getting-started"><i class="bi bi-rocket-takeoff"></i> เริ่มต้นใช้งาน</a>
+                    <a href="#items"><i class="bi bi-list-ul"></i> จัดการรายการ</a>
+                    <a href="#reports"><i class="bi bi-bar-chart-line"></i> รายงาน</a>
+                    <a href="#budget"><i class="bi bi-piggy-bank"></i> งบประมาณ</a>
+                    <a href="#events"><i class="bi bi-calendar-event"></i> จัดการอีเวนต์</a>
+                    <a href="#idols"><i class="bi bi-people"></i> จัดการไอดอล</a>
+                    <a href="#types"><i class="bi bi-tags"></i> จัดการประเภท</a>
+                    <a href="#users"><i class="bi bi-person-gear"></i> จัดการผู้ใช้</a>
+                    <a href="#backup"><i class="bi bi-database"></i> สำรอง/กู้คืน</a>
+                    <a href="#import"><i class="bi bi-file-earmark-excel"></i> นำเข้า Excel</a>
+                    <a href="#roles"><i class="bi bi-shield-lock"></i> สิทธิ์การใช้งาน</a>
+                    <a href="#faq"><i class="bi bi-chat-dots"></i> FAQ</a>
+                </nav>
+            </details>
+        </aside>
+
+        <div class="nl-help-articles">
             <!-- Getting Started -->
-            <div class="card mb-3" id="getting-started">
+            <section class="card nl-help-article" id="getting-started" tabindex="-1">
                 <div class="card-body">
-                    <h4 class="mb-3"><i class="bi bi-rocket-takeoff text-primary"></i> เริ่มต้นใช้งาน</h4>
+                    <h2 class="mb-3"><i class="bi bi-rocket-takeoff text-primary"></i> เริ่มต้นใช้งาน</h2>
+                    <p>เมนูหลักแบ่งเป็น <strong>ใช้งานประจำ</strong>, <strong>รายงานและงบประมาณ</strong>, <strong>จัดการข้อมูล</strong> และ <strong>ดูแลระบบ</strong> บนมือถือใช้เมนูด้านล่างและเปิด <strong>เพิ่มเติม</strong> สำหรับเมนูอื่น ผู้ดูแลเข้าถึงแท็บสำรองและกู้คืนข้อมูลได้จากหน้า <strong>ตั้งค่า</strong></p>
                     <p>Numa Log ช่วยให้คุณบันทึกรายการซื้อสินค้าไอดอล วิเคราะห์ยอดใช้จ่าย และจัดการข้อมูลไอดอลอย่างเป็นระบบ</p>
 
                     <div class="d-flex align-items-start gap-3 mb-3">
                         <span class="step-number">1</span>
                         <div>
                             <strong>เข้าสู่ระบบ</strong><br>
-                            <span class="text-muted">ใช้ Username: <code>admin</code> / Password: <code>admin</code> แล้วเปลี่ยนรหัสผ่านทันที &mdash; หลังล็อกอินจะถูกนำไปที่ <strong>Dashboard</strong> โดยอัตโนมัติ <span class="badge bg-info" style="font-size:.65rem">v1.6.0</span></span>
+                            <span class="text-muted">ใช้ Username: <code>admin</code> / Password: <code>admin</code> แล้วเปลี่ยนรหัสผ่านทันที &mdash; หลังล็อกอินจะถูกนำไปที่ <strong>Dashboard</strong> โดยอัตโนมัติ</span>
                         </div>
                     </div>
                     <div class="d-flex align-items-start gap-3 mb-3">
@@ -153,40 +102,42 @@
                         <span class="step-number">5</span>
                         <div>
                             <strong>ดูรายงาน</strong><br>
-                            <span class="text-muted">ไปที่หน้า <strong>Report</strong> เพื่อดูสรุปยอดใช้จ่ายใน 13 มุมมอง <span class="badge bg-info" style="font-size:.65rem">v1.6.1</span></span>
+                            <span class="text-muted">ไปที่หน้า <strong>Report</strong> เพื่อดูสรุปยอดใช้จ่ายใน 14 มุมมอง</span>
                         </div>
                     </div>
                     <div class="tip-box mt-3">
-                        <i class="bi bi-translate"></i> <strong>v1.7.0 Language Switcher:</strong> สลับภาษา <strong>TH / EN</strong> ได้จากปุ่มที่มุมขวาบนของทุกหน้า ระบบจะจำการตั้งค่าไว้ตลอดการใช้งาน
+                        <i class="bi bi-translate"></i> <strong>ภาษา:</strong> เลือก <strong>TH / EN</strong> ในแถบข้างบนคอม หรือในเมนู <strong>เพิ่มเติม</strong> บนมือถือ
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Items Management -->
-            <div class="card mb-3" id="items">
+            <section class="card nl-help-article" id="items" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-purple"><i class="bi bi-list-ul"></i></div>
-                        <h4 class="mb-0">จัดการรายการสินค้า</h4>
+                        <h2 class="mb-0">จัดการรายการสินค้า</h2>
                     </div>
                     <p class="text-muted">หน้าหลัก (<strong>Items</strong>) สำหรับบันทึกข้อมูลการซื้อสินค้าทั้งหมด</p>
 
+                    <p class="nl-help-note">บนมือถือ ใช้เมนูด้านล่างเพื่อสลับหน้า เปิด <strong>เพิ่มเติม</strong> เพื่อไปยังงบประมาณ ภาษา และบัญชี ในหน้ารายการซื้อ แตะชื่อการ์ดเพื่อดูรายละเอียด หรือแตะ <strong>เพิ่มรายการ</strong> เพื่อเปิดฟอร์มเต็มจอ</p>
+
                     <div class="accordion" id="accItems">
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#itemAdd">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#itemAdd" aria-expanded="true" aria-controls="itemAdd">
                                     <i class="bi bi-plus-circle me-2"></i> เพิ่มรายการใหม่
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="itemAdd" class="accordion-collapse collapse show" data-bs-parent="#accItems">
                                 <div class="accordion-body">
                                     <ol>
-                                        <li>กดปุ่ม <span class="shortcut-key">Add Item</span> ที่หัวการ์ดตัวกรอง (Filters) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.8</span></li>
+                                        <li>กด <span class="shortcut-key">เพิ่มรายการ</span> ที่ด้านบนของหน้ารายการซื้อบนคอม หรือเหนือแถบเมนูล่างบนมือถือ เริ่มเพิ่มจากหน้าภาพรวมได้เช่นกัน</li>
                                         <li>กรอกข้อมูลในฟอร์ม:
                                             <table class="table table-sm help-table mt-2 mb-2">
                                                 <tr><th style="width:140px">Order Date</th><td>วันที่สั่งซื้อ</td></tr>
                                                 <tr><th>Event Date</th><td>วันที่งาน/อีเวนต์ (ถ้ามี)</td></tr>
-                                                <tr><th>Event</th><td>เลือกอีเวนต์ที่ตั้งชื่อไว้แบบค้นหาได้ &mdash; เลือกแล้วเติม Event Date ให้อัตโนมัติ <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.7</span> (ดูหัวข้อ <a href="#events">จัดการอีเวนต์</a>)</td></tr>
+                                                <tr><th>Event</th><td>เลือกอีเวนต์ที่ตั้งชื่อไว้แบบค้นหาได้ &mdash; เลือกแล้วเติม Event Date ให้อัตโนมัติ (ดูหัวข้อ <a href="#events">จัดการอีเวนต์</a>)</td></tr>
                                                 <tr><th>Title</th><td>ชื่อสินค้า</td></tr>
                                                 <tr><th>Idol</th><td>ชื่อไอดอล/กลุ่ม &mdash; พิมพ์เพื่อค้นหาจาก dropdown</td></tr>
                                                 <tr><th>Type</th><td>ประเภทสินค้า &mdash; พิมพ์เพื่อค้นหาจาก dropdown</td></tr>
@@ -206,11 +157,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#itemEdit">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#itemEdit" aria-expanded="false" aria-controls="itemEdit">
                                     <i class="bi bi-pencil me-2"></i> แก้ไข / Clone / ลบ
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="itemEdit" class="accordion-collapse collapse" data-bs-parent="#accItems">
                                 <div class="accordion-body">
                                     <table class="table table-sm help-table">
@@ -220,7 +171,7 @@
                                         </tr>
                                         <tr>
                                             <th><i class="bi bi-copy text-success"></i> Clone</th>
-                                            <td>กดไอคอน copy เพื่อทำซ้ำรายการ ระบบจะสร้างรายการใหม่ที่มีข้อมูลเหมือนเดิม รวมถึงอีเวนต์ที่ผูกไว้ <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.13</span> พร้อมเปิดฟอร์มให้แก้ไขก่อน Save &mdash; ถ้ามีตัวกรองวันที่ "From" อยู่ วันที่สั่ง/วันที่งานของรายการใหม่จะถูกเติมให้อัตโนมัติตามฟิลด์ที่เลือกใน "Filter by" <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.13</span></td>
+                                            <td>กดไอคอน copy เพื่อทำซ้ำรายการ ระบบจะสร้างรายการใหม่ที่มีข้อมูลเหมือนเดิม รวมถึงอีเวนต์ที่ผูกไว้ พร้อมเปิดฟอร์มให้แก้ไขก่อน Save &mdash; ถ้ามีตัวกรองวันที่ "From" อยู่ วันที่สั่ง/วันที่งานของรายการใหม่จะถูกเติมให้อัตโนมัติตามฟิลด์ที่เลือกใน "Filter by"</td>
                                         </tr>
                                         <tr>
                                             <th><i class="bi bi-trash text-danger"></i> ลบ</th>
@@ -231,11 +182,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#itemBulk">
-                                    <i class="bi bi-check2-square me-2"></i> การทำงานแบบกลุ่ม (Bulk) <span class="badge bg-info ms-2" style="font-size:.65rem">v1.11.0</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#itemBulk" aria-expanded="false" aria-controls="itemBulk">
+                                    <i class="bi bi-check2-square me-2"></i> การทำงานแบบกลุ่ม (Bulk)
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="itemBulk" class="accordion-collapse collapse" data-bs-parent="#accItems">
                                 <div class="accordion-body">
                                     <p>ติ๊ก checkbox ที่แถวรายการ (หรือติ๊กที่หัวตารางเพื่อเลือกทั้งหน้า) แถบเครื่องมือแบบกลุ่มจะปรากฏเหนือตาราง:</p>
@@ -249,7 +200,7 @@
                                             <td>ล้างการผูกอีเวนต์ของรายการที่เลือกทั้งหมด โดยยังเก็บ Event Date ของแต่ละรายการไว้</td>
                                         </tr>
                                         <tr>
-                                            <th><i class="bi bi-tags text-primary"></i> เปลี่ยนประเภท <span class="badge bg-info ms-1" style="font-size:.65rem">v1.11.0</span></th>
+                                            <th><i class="bi bi-tags text-primary"></i> เปลี่ยนประเภท</th>
                                             <td>ตั้งประเภทเดียวกันให้รายการที่เลือกทั้งหมด &mdash; เหมาะกับการแก้รายการที่ใส่ประเภทผิดหลายรายการในครั้งเดียว</td>
                                         </tr>
                                     </table>
@@ -263,53 +214,56 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#itemFilter">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#itemFilter" aria-expanded="false" aria-controls="itemFilter">
                                     <i class="bi bi-funnel me-2"></i> กรอง ค้นหา และเรียงลำดับ
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="itemFilter" class="accordion-collapse collapse" data-bs-parent="#accItems">
                                 <div class="accordion-body">
                                     <h6>ตัวกรอง</h6>
+                                    <p>บนมือถือ แตะ <strong>ตัวกรอง</strong> เลือกเงื่อนไข แล้วแตะ <strong>ใช้ตัวกรอง</strong> แตะเครื่องหมาย × บนป้ายเพื่อลบเงื่อนไขนั้น</p>
                                     <table class="table table-sm help-table mb-3">
                                         <tr><th style="width:120px">Idol</th><td>กรองเฉพาะไอดอล/กลุ่มที่เลือก (เลือกได้หลายค่า)</td></tr>
                                         <tr><th>Type</th><td>กรองเฉพาะประเภทสินค้าที่เลือก (เลือกได้หลายค่า)</td></tr>
                                         <tr><th>Event</th><td>กรองเฉพาะอีเวนต์ที่เลือก (เลือกได้หลายค่า)</td></tr>
-                                        <tr><th>Filter by <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.14</span></th><td>เลือกว่าช่วงวันที่ด้านล่างจะกรองตาม <strong>วันที่สั่ง</strong> หรือ <strong>วันที่งาน</strong></td></tr>
+                                        <tr><th>Filter by</th><td>เลือกว่าช่วงวันที่ด้านล่างจะกรองตาม <strong>วันที่สั่ง</strong> หรือ <strong>วันที่งาน</strong></td></tr>
                                         <tr><th>From / To</th><td>กรองตามช่วงวันที่ (ตามฟิลด์ที่เลือกใน "Filter by")</td></tr>
                                         <tr><th>Search</th><td>ค้นหาจากชื่อสินค้า (Title)</td></tr>
                                     </table>
-                                    <h6>คลิกในตารางเพื่อกรองอย่างรวดเร็ว <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.14</span></h6>
+                                    <h6>คลิกในตารางเพื่อกรองอย่างรวดเร็ว</h6>
                                     <p>ในตารางรายการ คลิกที่ <strong>วันที่สั่ง</strong> หรือ <strong>วันที่งาน</strong> ของแถวใดก็ได้ เพื่อตั้งตัวกรอง "From" เป็นวันที่นั้นทันที (พร้อมสลับ "Filter by" ให้ตรงกับคอลัมน์ที่คลิก) และคลิกที่ป้าย <strong>Idol</strong>, <strong>Type</strong> หรือ <strong>Event</strong> เพื่อเพิ่มค่านั้นเข้าตัวกรองที่เกี่ยวข้อง &mdash; คลิกค่าอื่นในแถวอื่นต่อได้เรื่อย ๆ เพื่อเพิ่มเข้าไปในตัวกรองแบบหลายค่า</p>
                                     <h6>การเรียงลำดับ</h6>
+                                    <p>บนมือถือ เลือกฟิลด์และทิศทางการเรียงเหนือการ์ดรายการซื้อ</p>
                                     <p>คลิกที่หัวคอลัมน์ในตารางเพื่อเรียงลำดับ คลิกซ้ำเพื่อสลับระหว่าง <i class="bi bi-sort-up"></i> น้อย &rarr; มาก และ <i class="bi bi-sort-down"></i> มาก &rarr; น้อย</p>
-                                    <h6>จำนวนรายการต่อหน้า <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.14</span></h6>
+                                    <h6>จำนวนรายการต่อหน้า</h6>
                                     <p>มุมล่างซ้ายของตารางมีตัวเลือกจำนวนแถวต่อหน้า (20 ค่าเริ่มต้น / 50 / 100 / 200)</p>
                                     <h6>Summary Cards</h6>
-                                    <p>ด้านบนตารางแสดงสรุป 3 ค่า (เปลี่ยนตามตัวกรองที่ใช้):</p>
+                                    <p>ด้านบนหน้ารายการซื้อแสดงสรุป 4 ค่า (เปลี่ยนตามตัวกรองที่ใช้):</p>
                                     <ul class="mb-0">
                                         <li><strong>Total Items</strong> &mdash; จำนวนรายการ</li>
                                         <li><strong>Total Quantity</strong> &mdash; จำนวนชิ้นรวม</li>
                                         <li><strong>Total Spending</strong> &mdash; ยอดเงินรวม</li>
+                                        <li><strong>Avg. per Item</strong> &mdash; ค่าใช้จ่ายเฉลี่ยต่อรายการ</li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Reports -->
-            <div class="card mb-3" id="reports">
+            <section class="card nl-help-article" id="reports" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-pink"><i class="bi bi-bar-chart-line"></i></div>
-                        <h4 class="mb-0">รายงาน</h4>
+                        <h2 class="mb-0">รายงาน</h2>
                     </div>
-                    <p class="text-muted">หน้า <strong>Report</strong> แสดงการวิเคราะห์ข้อมูลใน <strong>13 มุมมอง (tab)</strong> จัดกลุ่มเป็น dropdown พร้อมกราฟแบบ interactive &mdash; tab ที่โหลดข้อมูลมากจะ lazy-load ครั้งแรกที่เปิด (งบประมาณดูได้ที่หน้า <a href="#budget">งบประมาณ</a> แยกต่างหาก)</p>
+                    <p class="text-muted">หน้า <strong>Report</strong> แสดงการวิเคราะห์ข้อมูลใน <strong>14 มุมมอง (tab)</strong> จัดกลุ่มเป็น dropdown พร้อมกราฟแบบ interactive &mdash; tab ที่โหลดข้อมูลมากจะ lazy-load ครั้งแรกที่เปิด (งบประมาณดูได้ที่หน้า <a href="#budget">งบประมาณ</a> แยกต่างหาก)</p>
 
                     <div class="tip-box mb-3">
-                        <i class="bi bi-calendar-range"></i> <strong>เลือกช่วงวันที่</strong> <span class="badge bg-info ms-1" style="font-size:.65rem">v1.12.0</span> &mdash; แถบ "ช่วงเวลา" เหนือ tab เลือกได้ว่าจะดู <strong>ทั้งหมด</strong>, <strong>12 เดือนล่าสุด</strong>, <strong>รายปี</strong> หรือ <strong>กำหนดช่วงเอง</strong> ทุก tab จะแสดงผลตามช่วงที่เลือก (กรองตามวันที่สั่ง) และระบบจะจำช่วงไว้ในเบราว์เซอร์
+                        <i class="bi bi-calendar-range"></i> <strong>เลือกช่วงวันที่</strong> &mdash; แถบ "ช่วงเวลา" เหนือ tab เลือกได้ว่าจะดู <strong>ทั้งหมด</strong>, <strong>12 เดือนล่าสุด</strong>, <strong>รายปี</strong> หรือ <strong>กำหนดช่วงเอง</strong> ทุก tab จะแสดงผลตามช่วงที่เลือก (กรองตามวันที่สั่ง) และระบบจะจำช่วงไว้ในเบราว์เซอร์
                         <ul class="small mb-0 mt-1">
                             <li><strong>By Event / Event Summary</strong> กรองตาม <strong>วันจัดงาน</strong> &mdash; แสดงงานที่คาบเกี่ยวกับช่วง พร้อมรายการทั้งหมดที่ผูกกับงาน แม้จะสั่งซื้อก่อนช่วง</li>
                             <li><strong>Inactive</strong> ใช้แค่ <strong>วันสิ้นสุด</strong> ของช่วงเป็นวันอ้างอิง ("ณ วันนั้น ใครไม่ได้ซื้อมากี่วัน")</li>
@@ -319,7 +273,7 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-grid-1x2 text-primary"></i> Overview (ภาพรวม) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-grid-1x2 text-primary"></i> Overview (ภาพรวม)</h6>
                                 <p class="small text-muted mb-0">หน้า landing แสดง KPI cards (ยอดรวม จำนวน เฉลี่ย MoM%), กราฟแนวโน้มรายเดือน, Top 5 สมาชิก และ doughnut chart ตามประเภท/ค่าย</p>
                             </div>
                         </div>
@@ -334,13 +288,13 @@
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-graph-up-arrow text-primary"></i> Trends (แนวโน้ม) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-graph-up-arrow text-primary"></i> Trends (แนวโน้ม)</h6>
                                 <p class="small text-muted mb-0">กราฟยอดสะสม (cumulative) + กราฟเปลี่ยนแปลงรายเดือน (MoM%) สีเขียว/แดง พร้อม <strong>ประมาณการเดือนปัจจุบัน</strong> จากยอดจ่ายจริง</p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-calendar-week text-primary"></i> Seasonality (ฤดูกาล) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-calendar-week text-primary"></i> Seasonality (ฤดูกาล)</h6>
                                 <p class="small text-muted mb-0">ยอดใช้จ่ายตามวันในสัปดาห์ (จ.–อา.) และตามเดือนในรอบปี &mdash; ช่วยหาช่วงเวลาที่ซื้อบ่อยที่สุด</p>
                             </div>
                         </div>
@@ -355,7 +309,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-arrow-left-right text-primary"></i> Compare (เปรียบเทียบ) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-arrow-left-right text-primary"></i> Compare (เปรียบเทียบ)</h6>
                                 <p class="small text-muted mb-0">เลือกสมาชิก 2 คนเพื่อเปรียบเทียบ side by side: summary cards, กราฟยอดรายเดือน และ grouped bars ตามประเภท</p>
                             </div>
                         </div>
@@ -370,7 +324,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-diagram-2 text-primary"></i> By Unit (ตามยูนิต) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-diagram-2 text-primary"></i> By Unit (ตามยูนิต)</h6>
                                 <p class="small text-muted mb-0">รายงานระดับ Unit รวมถึง sub-unit / project membership ที่ By Group ไม่แสดง เหมาะสำหรับวงที่มียูนิตย่อย</p>
                             </div>
                         </div>
@@ -391,31 +345,31 @@
                                     <i class="bi bi-hand-index"></i> <strong>คลิกที่ชื่อประเภท</strong> เพื่อดูรายละเอียดสมาชิก กลุ่ม และค่ายที่ซื้อสินค้าประเภทนั้น
                                 </div>
                                 <div class="tip-box mt-2">
-                                    <i class="bi bi-collection"></i> <strong>ดูหลายประเภทรวมกัน</strong> <span class="badge bg-info ms-1" style="font-size:.65rem">v1.12.0</span> &mdash; ติ๊ก checkbox หน้าชื่อประเภทตั้งแต่ 2 ประเภทขึ้นไป (เช่น Cheki + Pin Cheki) แล้วกด <strong>ดูรวม N ประเภท</strong> จะเห็นยอดรวม สมาชิก (รวมเป็นแถวเดียวต่อคน) สัดส่วนแต่ละประเภท และกราฟรายเดือนแบบแท่งซ้อนแยกสีตามประเภท
+                                    <i class="bi bi-collection"></i> <strong>ดูหลายประเภทรวมกัน</strong> &mdash; ติ๊ก checkbox หน้าชื่อประเภทตั้งแต่ 2 ประเภทขึ้นไป (เช่น Cheki + Pin Cheki) แล้วกด <strong>ดูรวม N ประเภท</strong> จะเห็นยอดรวม สมาชิก (รวมเป็นแถวเดียวต่อคน) สัดส่วนแต่ละประเภท และกราฟรายเดือนแบบแท่งซ้อนแยกสีตามประเภท
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-calendar-event text-primary"></i> By Event (ตามงาน) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span> <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.7</span></h6>
+                                <h6><i class="bi bi-calendar-event text-primary"></i> By Event (ตามงาน)</h6>
                                 <p class="small text-muted mb-0">แสดงยอดใช้จ่ายต่ออีเวนต์ที่ตั้งชื่อไว้ (ดูหัวข้อ <a href="#events">จัดการอีเวนต์</a>) พร้อมลิงก์ไปหน้า Items ที่กรองตามงานนั้น ส่วนรายการที่ยังไม่ผูกกับอีเวนต์จะถูกจัดกลุ่มตาม Event Date แยกไว้ด้านล่าง + สถิติ lead-time (เวลาระหว่างสั่งซื้อถึงวันงาน: เฉลี่ย/min/max)</p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-calendar-range text-primary"></i> Event Summary (สรุปอีเวนต์) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.11</span></h6>
+                                <h6><i class="bi bi-calendar-range text-primary"></i> Event Summary (สรุปอีเวนต์)</h6>
                                 <p class="small text-muted mb-0">มุมมองระดับตัวอีเวนต์: แต่ละงานแสดง <strong>ช่วงวันเริ่ม–สิ้นสุด</strong>, <strong>จำนวนวัน</strong>, สถานะ <strong>กำลังจะถึง / กำลังจัด / ผ่านแล้ว</strong>, จำนวนรายการ, ยอดรวม และ <strong>ยอดเฉลี่ยต่อวัน</strong> พร้อมการ์ดสรุป (อีเวนต์ทั้งหมด, อีเวนต์หลายวัน, รวมวัน-อีเวนต์, ที่กำลังจะถึง)</p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-trophy text-primary"></i> Top Items (รายการเด่น) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-trophy text-primary"></i> Top Items (รายการเด่น)</h6>
                                 <p class="small text-muted mb-0">20 รายการที่แพงที่สุด, 20 รายการที่ซื้อบ่อยที่สุด และราคาเฉลี่ย/min/max ต่อประเภท</p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3 h-100">
-                                <h6><i class="bi bi-hourglass-split text-primary"></i> Inactive (ไม่เคลื่อนไหว) <span class="badge bg-info ms-1" style="font-size:.65rem">v1.6.1</span></h6>
+                                <h6><i class="bi bi-hourglass-split text-primary"></i> Inactive (ไม่เคลื่อนไหว)</h6>
                                 <p class="small text-muted mb-2">สมาชิกที่ไม่มีการซื้อในช่วงที่กำหนด (30/90/180/365 วัน)</p>
                                 <div class="tip-box mt-auto">
                                     <i class="bi bi-hand-index"></i> <strong>คลิกที่ชื่อสมาชิก</strong> เพื่อดูรายละเอียด
@@ -424,24 +378,24 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Budget -->
-            <div class="card mb-3" id="budget">
+            <section class="card nl-help-article" id="budget" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-green"><i class="bi bi-piggy-bank"></i></div>
-                        <h4 class="mb-0">งบประมาณ <span class="badge bg-info ms-1" style="font-size:.7rem">v1.8.0</span></h4>
+                        <h2 class="mb-0">งบประมาณ</h2>
                     </div>
                     <p class="text-muted">หน้า <strong>Budget</strong> ตั้งงบรายเดือนและติดตามยอดใช้จ่ายเทียบกับลิมิต พร้อมแถบสีเตือนสถานะ &mdash; เป็น <em>การเตือนเชิงภาพ</em> เท่านั้น ไม่บล็อกการเพิ่มรายการ</p>
 
                     <div class="accordion" id="accBudget">
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#budgetManage">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#budgetManage" aria-expanded="true" aria-controls="budgetManage">
                                     <i class="bi bi-sliders me-2"></i> ตั้งงบ (Manage)
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="budgetManage" class="accordion-collapse collapse show" data-bs-parent="#accBudget">
                                 <div class="accordion-body">
                                     <p>ตั้ง <strong>งบตั้งต้นแบบประจำ (recurring default)</strong> ที่ใช้กับทุกเดือน โดยเลือกขอบเขต (scope) ได้ 5 แบบ:</p>
@@ -462,11 +416,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#budgetProgress">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#budgetProgress" aria-expanded="false" aria-controls="budgetProgress">
                                     <i class="bi bi-bar-chart-line me-2"></i> ติดตามรายเดือน (Progress)
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="budgetProgress" class="accordion-collapse collapse" data-bs-parent="#accBudget">
                                 <div class="accordion-body">
                                     <p>แท็บ <strong>Progress</strong> แสดงแถบความคืบหน้าของทุกงบในเดือนที่เลือก (ใช้ไป / ลิมิต และยอดคงเหลือ)</p>
@@ -483,11 +437,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#budgetInsights">
-                                    <i class="bi bi-graph-up-arrow me-2"></i> ภาพรวม / Insights <span class="badge bg-info ms-2" style="font-size:.65rem">v1.9.0</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#budgetInsights" aria-expanded="false" aria-controls="budgetInsights">
+                                    <i class="bi bi-graph-up-arrow me-2"></i> ภาพรวม / Insights
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="budgetInsights" class="accordion-collapse collapse" data-bs-parent="#accBudget">
                                 <div class="accordion-body">
                                     <p>แท็บ <strong>ภาพรวม</strong> วิเคราะห์ยอดใช้จ่ายเทียบงบ <strong>ย้อนหลัง</strong> เพื่อตอบว่า "ที่ผ่านมาเป็นอย่างไร" (มีทั้งในหน้า Budget และแท็บ Budget ของหน้า Report)</p>
@@ -506,11 +460,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#budgetMonthly">
-                                    <i class="bi bi-grid-3x3 me-2"></i> ตารางรายเดือน (Monthly) <span class="badge bg-info ms-2" style="font-size:.65rem">v1.9.6</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#budgetMonthly" aria-expanded="false" aria-controls="budgetMonthly">
+                                    <i class="bi bi-grid-3x3 me-2"></i> ตารางรายเดือน (Monthly)
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="budgetMonthly" class="accordion-collapse collapse" data-bs-parent="#accBudget">
                                 <div class="accordion-body">
                                     <p>แท็บ <strong>Monthly</strong> แสดงตาราง Scopes × Months &mdash; หนึ่งแถวต่อหนึ่ง scope งบ คอลัมน์ <strong>Default</strong> ตามด้วยคอลัมน์รายเดือนตลอดทั้งปี ใช้ปุ่ม ‹ ปี › เพื่อเปลี่ยนปีที่ดู</p>
@@ -524,43 +478,43 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Events Management -->
-            <div class="card mb-3" id="events">
+            <section class="card nl-help-article" id="events" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-pink"><i class="bi bi-calendar-event"></i></div>
-                        <h4 class="mb-0">จัดการอีเวนต์ <span class="badge bg-info ms-1" style="font-size:.7rem">v1.9.7</span></h4>
+                        <h2 class="mb-0">จัดการอีเวนต์</h2>
                     </div>
                     <p class="text-muted">หน้า <strong>Events</strong> ใช้ตั้งชื่อ "งาน" จริง (คอนเสิร์ต แฟนมีต แฟนไซน์ ฯลฯ) แล้วผูกรายการที่ซื้อเข้ากับงานนั้น แทนที่จะมีแค่วันที่งานลอย ๆ เหมือนเดิม</p>
 
                     <div class="accordion" id="accEvents">
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#eventAdd">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#eventAdd" aria-expanded="true" aria-controls="eventAdd">
                                     <i class="bi bi-plus-circle me-2"></i> สร้างอีเวนต์
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="eventAdd" class="accordion-collapse collapse show" data-bs-parent="#accEvents">
                                 <div class="accordion-body">
                                     <p>กดปุ่ม <strong>Add Event</strong> แล้วกรอก:</p>
                                     <table class="table table-sm help-table mt-2 mb-0">
                                         <tr><th style="width:140px">Event Name</th><td>ชื่องาน เช่น "TWICE 5th World Tour Bangkok" (ตั้งซ้ำชื่อเดิมคนละวันได้)</td></tr>
-                                        <tr><th>Start Date / End Date</th><td>วันเริ่มและวันสิ้นสุดของงาน &mdash; งานหลายวัน (เช่น คอนเสิร์ต 2 วัน) ใส่ End Date ได้ ส่วนงานวันเดียว <strong>เว้น End Date ว่างไว้</strong> <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.9</span></td></tr>
+                                        <tr><th>Start Date / End Date</th><td>วันเริ่มและวันสิ้นสุดของงาน &mdash; งานหลายวัน (เช่น คอนเสิร์ต 2 วัน) ใส่ End Date ได้ ส่วนงานวันเดียว <strong>เว้น End Date ว่างไว้</strong></td></tr>
                                         <tr><th>Description</th><td>รายละเอียดเพิ่มเติม (ไม่บังคับ)</td></tr>
                                     </table>
-                                    <h6 class="mt-3"><i class="bi bi-cloud-download"></i> นำเข้าจาก Idol Track <span class="badge bg-info ms-1" style="font-size:.65rem">v1.14.0</span></h6>
-                                    <p class="mb-0">แทนที่จะพิมพ์เอง กดปุ่ม <strong>นำเข้าจาก Idol Track</strong> เพื่อเลือกงานจากปฏิทินสาธารณะของ <a href="https://idoltrack.thaicyberpoint.com" target="_blank" rel="noopener">Idol Track</a> (ตารางงานไอดอลไทย) ค้นหาได้จากชื่องาน สถานที่ หรือศิลปิน และกรองได้ว่า ทั้งหมด / ที่ผ่านมา / กำลังจะมาถึง เมื่อเลือกงาน ระบบจะเติม <strong>ชื่องาน วันเริ่ม/วันจบ</strong> และใส่ <strong>สถานที่</strong> ในช่อง Description ให้ ตรวจแล้วกด Save งานที่ยกเลิกหรือเลื่อนจะมีป้ายบอก งานที่นำเข้าจะจำแหล่งที่มาไว้ รายการจะขึ้นว่า <strong>เพิ่มแล้ว</strong> และตาราง Events จะมีลิงก์กลับไปที่ Idol Track กด <strong>ยกเลิกการเชื่อมโยง</strong> ในฟอร์มเพื่อลบลิงก์นี้ รายการถูกแคชไว้ 10 นาที ถ้าเชื่อมต่อ Idol Track ไม่ได้ จะแสดงข้อมูลที่บันทึกไว้ล่าสุดพร้อมข้อความแจ้ง admin ปิดฟีเจอร์นี้ได้ที่ <strong>ตั้งค่า</strong> ในเมนูผู้ใช้ <span class="badge bg-info ms-1" style="font-size:.65rem">v1.15.0</span> งานที่นำเข้าไว้แล้วจะยังอยู่</p>
+                                    <h6 class="mt-3"><i class="bi bi-cloud-download"></i> นำเข้าจาก Idol Track</h6>
+                                    <p class="mb-0">แทนที่จะพิมพ์เอง กดปุ่ม <strong>นำเข้าจาก Idol Track</strong> เพื่อเลือกงานจากปฏิทินสาธารณะของ <a href="https://idoltrack.thaicyberpoint.com" target="_blank" rel="noopener">Idol Track</a> (ตารางงานไอดอลไทย) ค้นหาได้จากชื่องาน สถานที่ หรือศิลปิน และกรองได้ว่า ทั้งหมด / ที่ผ่านมา / กำลังจะมาถึง เมื่อเลือกงาน ระบบจะเติม <strong>ชื่องาน วันเริ่ม/วันจบ</strong> และใส่ <strong>สถานที่</strong> ในช่อง Description ให้ ตรวจแล้วกด Save งานที่ยกเลิกหรือเลื่อนจะมีป้ายบอก งานที่นำเข้าจะจำแหล่งที่มาไว้ รายการจะขึ้นว่า <strong>เพิ่มแล้ว</strong> และตาราง Events จะมีลิงก์กลับไปที่ Idol Track กด <strong>ยกเลิกการเชื่อมโยง</strong> ในฟอร์มเพื่อลบลิงก์นี้ รายการถูกแคชไว้ 10 นาที ถ้าเชื่อมต่อ Idol Track ไม่ได้ จะแสดงข้อมูลที่บันทึกไว้ล่าสุดพร้อมข้อความแจ้ง admin ปิดฟีเจอร์นี้ได้ที่ <strong>ดูแลระบบ → ตั้งค่า</strong> งานที่นำเข้าไว้แล้วจะยังอยู่</p>
                                 </div>
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventLink">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventLink" aria-expanded="false" aria-controls="eventLink">
                                     <i class="bi bi-link-45deg me-2"></i> ผูกรายการเข้ากับอีเวนต์
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="eventLink" class="accordion-collapse collapse" data-bs-parent="#accEvents">
                                 <div class="accordion-body">
                                     <p>ในฟอร์มเพิ่ม/แก้ไขรายการ (หน้า Items) มีช่อง <strong>Event</strong> แบบค้นหาได้ &mdash; พิมพ์ชื่องานแล้วเลือกจากรายการ ระบบจะ <strong>เติม Event Date ให้อัตโนมัติ</strong> (ยังแก้ไขวันที่เองได้ภายหลัง) รายการที่ผูกแล้วจะมีป้ายชื่องานแสดงในตารางรายการ</p>
@@ -568,27 +522,27 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventBulk">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventBulk" aria-expanded="false" aria-controls="eventBulk">
                                     <i class="bi bi-collection me-2"></i> ผูกข้อมูลเก่าแบบกลุ่ม
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="eventBulk" class="accordion-collapse collapse" data-bs-parent="#accEvents">
                                 <div class="accordion-body">
                                     <p>สำหรับรายการเก่าที่มี Event Date อยู่แล้วแต่ยังไม่ได้ผูกกับอีเวนต์ที่ตั้งชื่อ มี 2 วิธี:</p>
                                     <ul class="mb-0">
-                                        <li><strong>Auto-assign</strong> &mdash; ในหน้า Events แต่ละแถวจะมีปุ่มแสดงจำนวนรายการที่ยังไม่ผูกซึ่งมีวันที่อยู่ <strong>ในช่วงของงาน</strong> (งานหลายวันจะนับทุกวันในช่วง) กดปุ่มเดียวผูกให้ทั้งหมด <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.9</span></li>
+                                        <li><strong>Auto-assign</strong> &mdash; ในหน้า Events แต่ละแถวจะมีปุ่มแสดงจำนวนรายการที่ยังไม่ผูกซึ่งมีวันที่อยู่ <strong>ในช่วงของงาน</strong> (งานหลายวันจะนับทุกวันในช่วง) กดปุ่มเดียวผูกให้ทั้งหมด</li>
                                         <li><strong>เลือกแล้วผูกเอง</strong> &mdash; ในหน้า Items ติ๊กเลือกหลายรายการ (checkbox ซ้ายสุดของตาราง) แล้วกด <strong>Assign to Event</strong> เพื่อเลือกอีเวนต์ปลายทาง</li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventUnassign">
-                                    <i class="bi bi-x-circle me-2"></i> ยกเลิกการผูกอีเวนต์ <span class="badge bg-info ms-2" style="font-size:.65rem">v1.9.10</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventUnassign" aria-expanded="false" aria-controls="eventUnassign">
+                                    <i class="bi bi-x-circle me-2"></i> ยกเลิกการผูกอีเวนต์
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="eventUnassign" class="accordion-collapse collapse" data-bs-parent="#accEvents">
                                 <div class="accordion-body">
                                     <p>หากผูกอีเวนต์ผิด สามารถปลดออกได้โดยไม่ต้องลบอะไร:</p>
@@ -600,11 +554,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventFilter">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventFilter" aria-expanded="false" aria-controls="eventFilter">
                                     <i class="bi bi-funnel me-2"></i> กรองรายการตามอีเวนต์
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="eventFilter" class="accordion-collapse collapse" data-bs-parent="#accEvents">
                                 <div class="accordion-body">
                                     <p class="mb-0">ในหน้า Items ตัวกรอง <strong>Event</strong> เลือกได้หลายอีเวนต์พร้อมกัน (เหมือนตัวกรอง Idol/Type) และคลิกจำนวนรายการในหน้า Events ก็พาไปหน้า Items ที่กรองตามอีเวนต์นั้นทันที</p>
@@ -612,11 +566,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventTicket">
-                                    <i class="bi bi-ticket-perforated me-2"></i> การตรวจจับ Ticket <span class="badge bg-info ms-2" style="font-size:.65rem">v1.9.15</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eventTicket" aria-expanded="false" aria-controls="eventTicket">
+                                    <i class="bi bi-ticket-perforated me-2"></i> การตรวจจับ Ticket
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="eventTicket" class="accordion-collapse collapse" data-bs-parent="#accEvents">
                                 <div class="accordion-body">
                                     <p>แต่ละแถวอีเวนต์จะมี badge สถานะ ticket ให้ตรวจสอบได้ว่าอีเวนต์ที่ต้องเสียเงินได้บันทึกตั๋วเข้างานไว้แล้วหรือยัง:</p>
@@ -624,7 +578,7 @@
                                         <tr><th style="width:160px"><span class="badge bg-success">มี ticket แล้ว</span></th><td>มีรายการที่เชื่อมกับอีเวนต์นี้อย่างน้อย 1 รายการที่ใช้ประเภทซึ่งตั้งค่าเป็น Ticket ไว้ (ดู <a href="#types">จัดการประเภทสินค้า</a>)</td></tr>
                                         <tr><th><span class="badge bg-warning text-dark">ยังไม่มี ticket</span></th><td>ยังไม่มีรายการที่ตรงกับประเภท Ticket &mdash; อาจยังไม่ได้บันทึกการซื้อตั๋ว</td></tr>
                                         <tr><th><span class="badge bg-secondary">เข้าฟรี</span></th><td>อีเวนต์นี้ถูกตั้งค่าเป็น <strong>เข้าฟรี (ไม่ต้องใช้ตั๋ว)</strong> ในฟอร์มแก้ไข จึงไม่ถูกนับเป็นการแจ้งเตือน</td></tr>
-                                        <tr><th><span class="badge bg-secondary">ไม่ได้ไป</span></th><td>อีเวนต์นี้ถูกตั้งค่าเป็น <strong>ไม่ได้ไปงานนี้ (สั่งแต่สินค้า)</strong> ในฟอร์มแก้ไข &mdash; ไม่ได้ไปงาน แต่มีการสั่งของที่เกี่ยวข้องไว้ จึงไม่ถูกนับเป็นการแจ้งเตือนเช่นกัน <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.16</span></td></tr>
+                                        <tr><th><span class="badge bg-secondary">ไม่ได้ไป</span></th><td>อีเวนต์นี้ถูกตั้งค่าเป็น <strong>ไม่ได้ไปงานนี้ (สั่งแต่สินค้า)</strong> ในฟอร์มแก้ไข &mdash; ไม่ได้ไปงาน แต่มีการสั่งของที่เกี่ยวข้องไว้ จึงไม่ถูกนับเป็นการแจ้งเตือนเช่นกัน</td></tr>
                                     </table>
                                     <p class="mb-0">ต้องตั้งค่าอย่างน้อย 1 ประเภทเป็น <strong>เป็นประเภท Ticket</strong> ในหน้า <a href="#types">จัดการประเภทสินค้า</a> ก่อน มิฉะนั้นหน้า Events จะแสดงข้อความแนะนำการตั้งค่าแทน badge สถานะ และแถบด้านข้างจะแสดงจำนวนอีเวนต์ที่ยังไม่มี ticket ด้วย</p>
                                 </div>
@@ -635,14 +589,14 @@
                         <i class="bi bi-info-circle"></i> ลบอีเวนต์จะแค่ <strong>ยกเลิกการผูก</strong> รายการที่เชื่อมอยู่ (event_id กลับเป็นว่าง) &mdash; ไม่ลบรายการสินค้า
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Idol Management -->
-            <div class="card mb-3" id="idols">
+            <section class="card nl-help-article" id="idols" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-blue"><i class="bi bi-people"></i></div>
-                        <h4 class="mb-0">จัดการข้อมูลไอดอล</h4>
+                        <h2 class="mb-0">จัดการข้อมูลไอดอล</h2>
                     </div>
                     <p class="text-muted">จัดการโครงสร้างลำดับชั้นของไอดอล &mdash; ตั้งแต่ v1.5 รองรับการย้ายวงและชื่อซ้ำ</p>
 
@@ -655,11 +609,11 @@
 
                     <div class="accordion" id="accIdols">
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#idolAdd">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#idolAdd" aria-expanded="true" aria-controls="idolAdd">
                                     <i class="bi bi-plus-circle me-2"></i> เพิ่ม / แก้ไข Entity
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="idolAdd" class="accordion-collapse collapse show" data-bs-parent="#accIdols">
                                 <div class="accordion-body">
                                     <ol>
@@ -677,11 +631,11 @@
                         </div>
 
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#idolMembership">
-                                    <i class="bi bi-arrow-left-right me-2"></i> Membership &mdash; ย้ายวง / ติดตามประวัติสังกัด <span class="badge bg-info ms-2">v1.5</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#idolMembership" aria-expanded="false" aria-controls="idolMembership">
+                                    <i class="bi bi-arrow-left-right me-2"></i> Membership &mdash; ย้ายวง / ติดตามประวัติสังกัด
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="idolMembership" class="accordion-collapse collapse" data-bs-parent="#accIdols">
                                 <div class="accordion-body">
                                     <p>ตั้งแต่ v1.5 ทุก Member เก็บ <strong>ประวัติการสังกัด</strong> เป็นช่วงเวลา (start_date &rarr; end_date) ทำให้รายงาน By Group แยก items ก่อน/หลังย้ายวงได้อย่างถูกต้องโดยอัตโนมัติ ตามวันที่ใน Order Date ของแต่ละ item</p>
@@ -713,11 +667,11 @@
                         </div>
 
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#idolDuplicate">
-                                    <i class="bi bi-people-fill me-2"></i> ชื่อซ้ำ / Display Hint <span class="badge bg-info ms-2">v1.5</span>
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#idolDuplicate" aria-expanded="false" aria-controls="idolDuplicate">
+                                    <i class="bi bi-people-fill me-2"></i> ชื่อซ้ำ / Display Hint
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="idolDuplicate" class="accordion-collapse collapse" data-bs-parent="#accIdols">
                                 <div class="accordion-body">
                                     <p>v1.5 อนุญาตให้มี Member ชื่อเดียวกันได้หลายคน (เช่น "Yuna" ใน ITZY และ AKB48) ระบบใช้ <strong>Display Hint</strong> ในการแยกแยะใน UI และใช้ <strong>idol_id</strong> ภายใต้ใน DB</p>
@@ -740,11 +694,11 @@
                         </div>
 
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#idolUnmapped">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#idolUnmapped" aria-expanded="false" aria-controls="idolUnmapped">
                                     <i class="bi bi-question-circle me-2"></i> Unmapped Names &amp; Tree Stats
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="idolUnmapped" class="accordion-collapse collapse" data-bs-parent="#accIdols">
                                 <div class="accordion-body">
                                     <h6>Unmapped Names</h6>
@@ -760,49 +714,49 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Type Management -->
-            <div class="card mb-3" id="types">
+            <section class="card nl-help-article" id="types" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-amber"><i class="bi bi-tags"></i></div>
-                        <h4 class="mb-0">จัดการประเภทสินค้า</h4>
+                        <h2 class="mb-0">จัดการประเภทสินค้า</h2>
                     </div>
                     <p class="text-muted">จัดการหมวดหมู่ประเภทสินค้า เช่น Photocard, T-Shirt, Lightstick</p>
 
                     <ol>
                         <li>กดปุ่ม <span class="shortcut-key">Add Type</span></li>
                         <li>กรอก <strong>Name</strong> (ชื่อประเภท), <strong>Description</strong> (คำอธิบาย), <strong>Sort Order</strong> (ลำดับ)</li>
-                        <li>ติ๊ก <strong>เป็นประเภท Ticket</strong> ถ้าประเภทนี้ใช้แทนตั๋วเข้างานอีเวนต์ <span class="badge bg-info ms-1" style="font-size:.65rem">v1.9.15</span></li>
-                        <li>ติ๊ก <strong>ไม่นับในรายงาน</strong> ถ้าไม่ต้องการให้ประเภทนี้ถูกนับในยอดรวมปกติ <span class="badge bg-info ms-1" style="font-size:.65rem">v1.10.0</span></li>
+                        <li>ติ๊ก <strong>เป็นประเภท Ticket</strong> ถ้าประเภทนี้ใช้แทนตั๋วเข้างานอีเวนต์</li>
+                        <li>ติ๊ก <strong>ไม่นับในรายงาน</strong> ถ้าไม่ต้องการให้ประเภทนี้ถูกนับในยอดรวมปกติ</li>
                         <li>กดปุ่ม <strong>Save</strong></li>
                     </ol>
 
                     <p class="small text-muted mb-2">แต่ละประเภทจะแสดงสถิติ: จำนวนแถว, จำนวนชิ้น, ยอดใช้จ่ายรวม นอกจากนี้ยังมีระบบ <strong>Unmapped Names</strong> เพื่อตรวจจับชื่อ Type ที่ยังไม่ได้เพิ่มในระบบ</p>
                     <p class="small text-muted mb-2"><strong>เป็นประเภท Ticket</strong> ใช้เป็นข้อมูลให้หน้า <a href="#events">Events</a> ตรวจจับสถานะ ticket &mdash; ตั้งค่าได้มากกว่า 1 ประเภท (เช่น "Ticket" และ "VIP Ticket") ถ้าใช้ชื่อประเภทต่างกันในการบันทึกตั๋ว</p>
 
-                    <h6 class="mt-3">ไม่นับในรายงาน <span class="badge bg-info ms-1" style="font-size:.65rem">v1.10.0</span></h6>
+                    <h6 class="mt-3">ไม่นับในรายงาน</h6>
                     <p class="small text-muted mb-2">สำหรับรายจ่ายที่อยากบันทึกไว้แต่ไม่ใช่ของสะสมของตัวเอง &mdash; เช่น ค่าเดินทางไปงาน ของฝากที่ซื้อให้คนอื่น หรือของที่ซื้อมาขายต่อ รายการของประเภทที่ติ๊กไว้จะไม่ถูกนับใน KPI หน้าแดชบอร์ด รายงานทุกแท็บ งบประมาณ ตารางรายการ และไฟล์ส่งออก Excel</p>
                     <p class="small text-muted mb-2"><strong>ข้อมูลไม่ได้ถูกลบหรือซ่อนแบบเงียบๆ</strong> ยอดที่ถูกกันออกจะแสดงให้เห็นเสมอ &mdash; ในกล่องสรุปของหน้า Types, เป็นข้อความ &ldquo;ไม่รวม &#3647;X&rdquo; ใต้ยอดรวมบนแดชบอร์ด และเป็นแถบแจ้งเตือนบนหน้า Reports กับ Items ทุกหน้ามีสวิตช์ <strong>รวมประเภทที่ยกเว้น</strong> ให้เปิดดูได้ และค่านี้ใช้ร่วมกันทุกหน้า ในหน้า Items ยังกรองด้วยประเภทนั้นตรงๆ เพื่อดูรายการได้เสมอไม่ว่าสวิตช์จะเปิดหรือปิด</p>
                     <p class="small text-muted mb-2">มีข้อยกเว้น 2 อย่างที่ควรรู้: <a href="#budget">งบประมาณ</a> ที่ตั้งเป้าไปที่ประเภทที่ยกเว้นโดยตรงจะยังนับยอดเต็มจำนวน (เพราะตั้งใจเจาะจงไปที่ประเภทนั้น) และหน้า <a href="#events">Events</a> จะยังนับทุกรายการสำหรับการตรวจจับ ticket &mdash; ไม่งั้นตั๋วที่ซื้อให้เพื่อนจะทำให้ขึ้น &ldquo;ยังไม่มี ticket&rdquo; ผิดๆ</p>
                     <p class="small text-muted mb-2"><strong>ถ้าเปลี่ยนชื่อประเภท</strong> รายการเดิมจะยังใช้ชื่อเก่าและหลุดจากการยกเว้น ทำให้ยอดกลับเข้ามาในทุกรายงานทันที ระบบจะตรวจพบตอนกดบันทึกและถามว่าต้องการเปลี่ยนชื่อในรายการเหล่านั้นด้วยหรือไม่ &mdash; ควรตอบตกลง ยกเว้นตั้งใจจะแยกประเภท</p>
 
-                    <h6 class="mt-3">Preset รายการ <span class="badge bg-info ms-1" style="font-size:.65rem">v1.13.0</span></h6>
-                    <p class="small text-muted mb-2">ใช้กับของที่ซื้อซ้ำบ่อยในราคาเดิม เช่น <strong>Cheki &#3647;300</strong>, <strong>Deco Cheki</strong> (ประเภท Pin Cheki &#3647;500), <strong>Poster A4 &#3647;350</strong> สร้าง preset ได้จากการ์ด <strong>Preset รายการ</strong> ในหน้านี้ โดยกรอกชื่อบนปุ่ม ประเภท ราคา และ Title (ไม่บังคับ)</p>
+                    <h3 class="h6 mt-3">พรีเซ็ตรายการ (Item Presets)</h3>
+                    <p class="small text-muted mb-2">ใช้กับของที่ซื้อซ้ำบ่อยในราคาเดิม เช่น <strong>Cheki &#3647;300</strong>, <strong>Deco Cheki</strong> (ประเภท Pin Cheki &#3647;500), <strong>Poster A4 &#3647;350</strong> เปิดเมนู <a href="presets.php">พรีเซ็ตรายการ</a> เพื่อกรอกชื่อบนปุ่ม ประเภท ราคา และชื่อสินค้า (ไม่บังคับ) ใช้ปุ่ม <strong>ทำสำเนา</strong> เพื่อคัดลอกพรีเซ็ตเดิมมาแก้ก่อนบันทึกใหม่</p>
                     <p class="small text-muted mb-2">ในฟอร์ม <strong>เพิ่มรายการ</strong> และ <strong>Clone</strong> จะมีช่อง <strong>Preset</strong> แบบ dropdown อยู่ด้านบน เลือกแล้วระบบเติมประเภทกับราคาให้ ส่วน Title จะเติมให้เฉพาะตอนช่องยังว่าง <strong>ราคายังแก้ได้</strong> ก่อนกดบันทึก (ระบบจะเลือกช่องราคาไว้ให้พิมพ์ทับได้ทันที และขึ้นข้อความ &ldquo;ปรับจากราคา preset&rdquo; เมื่อราคาไม่ตรงกับ preset) ตอนแก้ไขรายการเดิมจะไม่มีช่อง Preset</p>
                     <p class="small text-muted mb-2">รายการ<strong>ไม่ได้ผูก</strong>กับ preset แก้ราคาหรือลบ preset ภายหลังได้โดยรายการที่บันทึกไปแล้วและรายงานย้อนหลังจะไม่เปลี่ยน</p>
                     <h6 class="mt-2">Members by Type</h6>
                     <p class="small text-muted mb-0">ด้านล่างของหน้า Types มีส่วน <strong>Members by Type</strong> แสดง accordion รายชื่อสมาชิก กลุ่ม และค่ายที่ซื้อสินค้าในแต่ละประเภท พร้อมสถิติจำนวนรายการ จำนวนชิ้น และยอดใช้จ่าย</p>
                 </div>
-            </div>
+            </section>
 
             <!-- User Management -->
-            <div class="card mb-3" id="users">
+            <section class="card nl-help-article" id="users" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-green"><i class="bi bi-person-gear"></i></div>
-                        <h4 class="mb-0">จัดการผู้ใช้งาน</h4>
+                        <h2 class="mb-0">จัดการผู้ใช้งาน</h2>
                     </div>
                     <p class="text-muted"><span class="badge bg-danger">Admin Only</span> จัดการบัญชีผู้ใช้ ยกเว้นการเปลี่ยนรหัสผ่านตัวเอง (ทุก role ทำได้)</p>
 
@@ -817,14 +771,14 @@
                     <h6>เปลี่ยนรหัสผ่าน</h6>
                     <p class="small text-muted mb-0">ผู้ใช้ทุกคนสามารถเปลี่ยนรหัสผ่านของตัวเองได้ โดยกดปุ่ม <strong>Change Password</strong> ในหน้า Users</p>
                 </div>
-            </div>
+            </section>
 
             <!-- Backup & Restore -->
-            <div class="card mb-3" id="backup">
+            <section class="card nl-help-article" id="backup" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-cyan"><i class="bi bi-database"></i></div>
-                        <h4 class="mb-0">สำรองและกู้คืนข้อมูล</h4>
+                        <h2 class="mb-0">สำรองและกู้คืนข้อมูล</h2>
                     </div>
                     <p class="text-muted"><span class="badge bg-danger">Admin Only</span> สร้าง snapshot ของฐานข้อมูล เพื่อสำรองหรือกู้คืนข้อมูล</p>
 
@@ -854,14 +808,14 @@
                         <i class="bi bi-shield-check"></i> <strong>Auto-backup:</strong> ระบบจะสร้าง backup อัตโนมัติก่อนทำการ Restore ทุกครั้ง เพื่อป้องกันข้อมูลสูญหาย
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Excel Import -->
-            <div class="card mb-3" id="import">
+            <section class="card nl-help-article" id="import" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-green"><i class="bi bi-file-earmark-excel"></i></div>
-                        <h4 class="mb-0">นำเข้าข้อมูลจาก Excel</h4>
+                        <h2 class="mb-0">นำเข้าข้อมูลจาก Excel</h2>
                     </div>
                     <p class="text-muted"><span class="badge bg-danger">Admin Only</span> นำเข้าข้อมูลจากไฟล์ <code>.xlsx</code></p>
 
@@ -881,14 +835,14 @@
                         <i class="bi bi-exclamation-triangle"></i> <strong>ระวัง:</strong> การ Import จะ<strong>ลบข้อมูลเดิมทั้งหมด</strong>ก่อนนำเข้าข้อมูลใหม่ ควรสำรองข้อมูลก่อนเสมอ!
                     </div>
                 </div>
-            </div>
+            </section>
 
             <!-- Role Permissions -->
-            <div class="card mb-3" id="roles">
+            <section class="card nl-help-article" id="roles" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-red"><i class="bi bi-shield-lock"></i></div>
-                        <h4 class="mb-0">สิทธิ์การใช้งาน</h4>
+                        <h2 class="mb-0">สิทธิ์การใช้งาน</h2>
                     </div>
                     <p class="text-muted">ระบบแบ่งสิทธิ์เป็น 2 ระดับ</p>
                     <table class="table table-sm help-table table-bordered">
@@ -908,23 +862,23 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
 
             <!-- FAQ -->
-            <div class="card mb-3" id="faq">
+            <section class="card nl-help-article" id="faq" tabindex="-1">
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div class="feature-icon feature-icon-amber"><i class="bi bi-chat-dots"></i></div>
-                        <h4 class="mb-0">FAQ - คำถามที่พบบ่อย</h4>
+                        <h2 class="mb-0">FAQ - คำถามที่พบบ่อย</h2>
                     </div>
 
                     <div class="accordion" id="accFaq">
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="false" aria-controls="faq1">
                                     ลืมรหัสผ่าน Admin ทำอย่างไร?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <p class="mb-1">ถ้าใช้ Docker ให้ลบฐานข้อมูลแล้วเริ่มใหม่:</p>
@@ -937,11 +891,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
                                     Unmapped Names คืออะไร?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <p class="mb-0">เมื่อคุณบันทึกรายการสินค้าโดยพิมพ์ชื่อ Idol หรือ Type ที่ยังไม่ได้สร้างในหน้า Idols/Types ระบบจะแสดงชื่อเหล่านั้นเป็น "Unmapped Names" พร้อมปุ่ม Quick Add เพื่อให้คุณเพิ่มเข้าระบบได้อย่างรวดเร็ว การจัดกลุ่ม (map) จะช่วยให้รายงาน By Group / By Company ทำงานได้ถูกต้อง</p>
@@ -949,11 +903,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSync">
-                                    <span class="badge bg-info me-2">v1.9.12</span> เพิ่มไอดอล/ประเภท/อีเวนต์ในอีกแท็บแล้ว ทำไมหน้ารายการไม่เห็นของใหม่?
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSync" aria-expanded="false" aria-controls="faqSync">
+                                    เพิ่มไอดอล/ประเภท/อีเวนต์ในอีกแท็บแล้ว ทำไมหน้ารายการไม่เห็นของใหม่?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faqSync" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <p class="mb-0">ตั้งแต่ v1.9.12 ไม่ต้อง reload หน้าแล้ว เมื่อคุณเพิ่ม/แก้/ลบ <strong>ไอดอล</strong> (หน้า Idols), <strong>ประเภท</strong> (หน้า Types) หรือ <strong>อีเวนต์</strong> (หน้า Events) ในอีกแท็บ ดรอปดาวน์และตัวกรองในหน้า <strong>Items</strong> จะอัพเดทข้อมูลใหม่ให้อัตโนมัติ &mdash; ทันทีถ้าเปิดทั้งสองแท็บคู่กัน หรืออย่างช้าเมื่อสลับกลับมาที่แท็บ Items และตัวกรองที่คุณเลือกไว้จะไม่ถูกล้าง</p>
@@ -961,11 +915,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqMove">
-                                    <span class="badge bg-info me-2">v1.5</span> ไอดอลย้ายวง ทำยังไงให้รายงานก่อน/หลังย้ายแยกกัน?
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqMove" aria-expanded="false" aria-controls="faqMove">
+                                    ไอดอลย้ายวง ทำยังไงให้รายงานก่อน/หลังย้ายแยกกัน?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faqMove" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <ol class="mb-2">
@@ -978,11 +932,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqDuplicate">
-                                    <span class="badge bg-info me-2">v1.5</span> มีไอดอลชื่อซ้ำกัน 2 คน คนละวง ทำยังไง?
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqDuplicate" aria-expanded="false" aria-controls="faqDuplicate">
+                                    มีไอดอลชื่อซ้ำกัน 2 คน คนละวง ทำยังไง?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faqDuplicate" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <p>v1.5 รองรับชื่อซ้ำได้ ใช้ <strong>Display Hint</strong> แยกใน UI:</p>
@@ -997,11 +951,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
                                     ข้อมูลเก็บอยู่ที่ไหน?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <table class="table table-sm help-table mb-0">
@@ -1012,11 +966,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
                                     ปิดระบบ Login ได้ไหม?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <p class="mb-1">ได้ เหมาะสำหรับใช้งานส่วนตัว แก้ไขไฟล์ <code>config.php</code>:</p>
@@ -1025,11 +979,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">
                                     รายงาน By Group / By Company ไม่แสดงข้อมูล?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <p class="mb-0">ต้องตั้งค่าโครงสร้างลำดับชั้นในหน้า <strong>Idols</strong> ก่อน โดยเพิ่ม Company, Group/Unit, Member พร้อมระบุ Parent ให้ถูกต้อง และชื่อสมาชิกต้องตรงกับชื่อ Idol ที่ใช้ในรายการสินค้า</p>
@@ -1037,11 +991,11 @@
                             </div>
                         </div>
                         <div class="accordion-item">
-                            <h2 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6" aria-expanded="false" aria-controls="faq6">
                                     ย้ายข้อมูลไปเครื่องอื่นทำอย่างไร?
                                 </button>
-                            </h2>
+                            </h3>
                             <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#accFaq">
                                 <div class="accordion-body">
                                     <ol class="mb-0">
@@ -1055,46 +1009,14 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Version Info -->
-            <div class="text-center text-muted small py-3">
-                Numa Log v<?= APP_VERSION ?> &mdash; Built with PHP, SQLite, Bootstrap 5, Chart.js
-            </div>
-
+            <p class="nl-help-footer">Numa Log v<?= APP_VERSION ?> <a href="#help-top">กลับด้านบน</a></p>
         </div>
     </div>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-// Smooth scroll for TOC links
-document.querySelectorAll('.toc-link').forEach(link => {
-    link.addEventListener('click', e => {
-        e.preventDefault();
-        const target = document.querySelector(link.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            // Update active state
-            document.querySelectorAll('.toc-link').forEach(l => l.style.background = '');
-            link.style.background = '#f3f0ff';
-        }
-    });
-});
-
-// Highlight TOC on scroll
-const sections = document.querySelectorAll('[id]');
-const tocLinks = document.querySelectorAll('.toc-link');
-window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(s => {
-        if (window.scrollY >= s.offsetTop - 100) current = s.id;
-    });
-    tocLinks.forEach(link => {
-        link.style.background = link.getAttribute('href') === '#' + current ? '#f3f0ff' : '';
-        link.style.fontWeight = link.getAttribute('href') === '#' + current ? '600' : '';
-    });
-});
-</script>
+<script src="assets/help.js?v=<?= APP_VERSION ?>.layout2" defer></script>
 </body>
 </html>

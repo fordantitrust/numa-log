@@ -2,7 +2,7 @@
 
 Web-based application for managing idol merchandise purchase data, with a bilingual (English / Thai) UI. Built with PHP 8.2, SQLite, Bootstrap 5, and Chart.js.
 
-**Current version:** v1.15.0 · **Database schema:** v15
+**Current version:** v1.16.0 · **Database schema:** v15
 
 ## Getting Started
 
@@ -27,6 +27,8 @@ docker compose up -d
 
 ## Features
 
+The desktop sidebar and mobile **More** menu distinguish daily use, reports and budgets, data management, and administration. **Help** is the last link. On mobile, the bottom bar holds the main pages. On phones, event and management lists display as cards, and Reports and Budgets use a view selector. Wide report and budget comparison tables scroll within their own panels. Budget, account, language, and administration links are under **More** on mobile.
+
 ### Dashboard (`index.php`)
 
 - **Landing page after login** — an at-a-glance summary instead of the item list
@@ -50,7 +52,7 @@ docker compose up -d
 - **Export to Excel** — export all filtered items to `.xlsx` with auto-sized columns and filename based on active date range
 - Searchable dropdowns for Idol, Type and Event in the Add/Edit form. An ambiguous idol name asks you to choose the right member.
 - Dropdowns refresh automatically when idols, types, events or presets change in another tab
-- Mobile responsive: 2-per-row cards and filters, horizontal table scroll
+- Mobile purchase cards with details, sort, a filter panel, and bulk selection. Add/Edit/Clone uses a full-screen form with a running total. Desktop and tablet retain the purchase table.
 
 ### Reports (`report.php`)
 
@@ -110,10 +112,14 @@ docker compose up -d
 - CRUD for type categories with description and sort order
 - **Is Ticket Type** flag (drives the Events page's ticket detection)
 - **Exclude from reports** flag (v1.10.0): leaves a type's items out of the dashboard, reports, budgets, item list and export (e.g. travel, gifts, resale). The excluded amount is always shown, and an **Include excluded types** toggle brings it back. If you rename a flagged type, the page offers to move its items to the new name.
-- **Item Presets** card (v1.13.0): button label, type, price and optional title for the Add Item form
 - Usage stats (rows, quantity, spending)
 - Unmapped type names panel with quick-add button
 - **Members by Type** accordion — shows which members, groups, and companies appear under each type
+
+### Item Presets (`presets.php`)
+
+- Open **Item Presets** from the sidebar or **More** on mobile. Search by name, type or title, and add, edit, clone or delete presets.
+- Clone copies the type, price, optional title and sort order into a new form. Review the copy before saving it as a separate preset.
 
 ### User Management (`users.php`)
 
@@ -142,7 +148,7 @@ docker compose up -d
 | Create / Edit / Delete users | O | X |
 | Change own password | O | O |
 
-### Backup & Restore (`backup.php`)
+### Backup & Restore (`settings.php?tab=backup`)
 
 - **Admin only**
 - Create labeled backup snapshots
@@ -226,7 +232,9 @@ See **[API_ENDPOINTS.md](API_ENDPOINTS.md)** for full API documentation includin
 
 See **[CHANGELOG.md](CHANGELOG.md)** for the full version history.
 
-**Latest:** v1.15.0 — New **Settings** page (admin only, in the user menu) with a switch to turn **Import from Idol Track** on or off, for installs that don't use it. Turning it off hides the feature, and events you already imported are kept.
+**Latest:** v1.16.0 — Redesigned Numa Log for desktop and mobile with grouped navigation, mobile purchase cards, searchable Help, a dedicated Item Presets page with Clone, and a combined Settings and Backup area.
+
+**v1.15.0** — New **Settings** page (admin only, in the user menu) with a switch to turn **Import from Idol Track** on or off, for installs that don't use it. Turning it off hides the feature, and events you already imported are kept.
 
 **v1.14.0** — **Import events from Idol Track**: on the Events page, pick an event from the public Idol Track calendar (search by event, venue or artist) to fill in its name, dates and venue, then review and save. Imported events link back to Idol Track, and the picker marks them *Already added* so you don't add them twice.
 

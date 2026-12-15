@@ -17,6 +17,7 @@ $pdo = getDB();
 // Build filters — same parameters as api.php handleList
 $where = [];
 $params = [];
+$dateField = ($_GET['date_field'] ?? '') === 'event_date' ? 'event_date' : 'order_date';
 
 $idols = array_values(array_filter((array) ($_GET['idol'] ?? [])));
 if (!empty($idols)) {
@@ -35,11 +36,11 @@ if (!empty($_GET['search'])) {
     $params[':search'] = '%' . $_GET['search'] . '%';
 }
 if (!empty($_GET['date_from'])) {
-    $where[] = 'order_date >= :date_from';
+    $where[] = "i.{$dateField} >= :date_from";
     $params[':date_from'] = $_GET['date_from'];
 }
 if (!empty($_GET['date_to'])) {
-    $where[] = 'order_date <= :date_to';
+    $where[] = "i.{$dateField} <= :date_to";
     $params[':date_to'] = $_GET['date_to'];
 }
 $eventIds = array_values(array_filter(array_map('intval', (array) ($_GET['event_id'] ?? []))));

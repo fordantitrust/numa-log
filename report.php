@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('nav.report') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -39,12 +39,15 @@
         .badge-unit { background: #0891b2; color: white; }
         .badge-solo { background: #f59e0b; color: white; }
     </style>
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
+    <script src="assets/responsive-ui.js?v=<?= APP_VERSION ?>.layout2" defer></script>
 </head>
-<body>
+<body class="nl-redesign nl-report">
 
 <?php $navActive = 'report'; $navIcon = 'bi-bar-chart-line'; $navTitle = t('nav.report'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
+<main class="container-fluid nl-main nl-workspace py-3 py-lg-4">
+    <h1 class="nl-heading mb-3"><?= t('nav.report') ?></h1>
     <!-- Excluded-types banner (v12). Applies to every tab, so it sits above the nav. -->
     <div id="excludedBanner" class="alert alert-secondary d-none justify-content-between align-items-center py-2 mb-3">
         <span class="small"><i class="bi bi-eye-slash"></i> <span id="excludedBannerText"></span></span>
@@ -55,7 +58,7 @@
     </div>
 
     <!-- Date range — applies to every tab (sent as date_from/date_to by rq()) -->
-    <div class="card p-2 mb-3 d-flex flex-row flex-wrap align-items-center gap-2" id="rangeBar">
+    <div class="card p-3 mb-3 d-flex flex-row flex-wrap align-items-center gap-2" id="rangeBar">
         <i class="bi bi-calendar-range text-muted ms-1"></i>
         <label class="small text-muted mb-0" for="rangeSelect"><?= t('dashboard.period') ?></label>
         <select class="form-select form-select-sm w-auto" id="rangeSelect">
@@ -72,6 +75,10 @@
     </div>
 
     <!-- Tab Navigation — 14 tabs grouped into dropdowns to stay compact -->
+    <div class="nl-tab-picker" data-tab-list="reportTabs" hidden>
+        <label for="reportView"><?= t('nav.report') ?></label>
+        <select class="form-select" id="reportView"></select>
+    </div>
     <ul class="nav nav-pills mb-3 gap-1" id="reportTabs" role="tablist">
         <li class="nav-item">
             <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabOverview">
@@ -127,7 +134,7 @@
             <div class="row g-3 mb-3" id="ovKpis">
                 <div class="col-6 col-lg-3">
                     <div class="card p-3" style="background:#f5f3ff">
-                        <div class="small text-muted"><i class="bi bi-cash-stack"></i> Total Spent</div>
+                        <div class="small text-muted"><i class="bi bi-cash-stack" aria-hidden="true"></i> <?= t('dashboard.kpi_total_spent') ?></div>
                         <div class="fs-4 fw-bold" style="color:var(--primary)" id="ovSpent">฿0</div>
                         <div class="small text-muted" id="ovSpentSub">&nbsp;</div>
                     </div>
@@ -154,14 +161,9 @@
                     </div>
                 </div>
             </div>
-            <div class="row g-3">
-                <div class="col-12 col-lg-8">
-                    <div class="card p-3">
-                        <h6 class="card-title mb-3"><?= t('report.ov_monthly_trend') ?></h6>
-                        <div class="chart-container"><canvas id="chartOvMonthly"></canvas></div>
-                    </div>
-                </div>
-                <div class="col-12 col-lg-4">
+            <details class="nl-top-panel" open>
+                <summary><?= t('report.ov_top5') ?> · <?= t('report.ov_highlights') ?></summary>
+                <div class="nl-top-panel-grid">
                     <div class="card mb-3">
                         <div class="card-header py-2"><strong><?= t('report.ov_top5') ?></strong></div>
                         <ul class="list-group list-group-flush" id="ovTopMembers"></ul>
@@ -171,6 +173,10 @@
                         <ul class="list-group list-group-flush" id="ovHighlights"></ul>
                     </div>
                 </div>
+            </details>
+            <div class="card p-3 mb-3">
+                <h6 class="card-title mb-3"><?= t('report.ov_monthly_trend') ?></h6>
+                <div class="chart-container"><canvas id="chartOvMonthly"></canvas></div>
             </div>
             <div class="row g-3 mt-1">
                 <div class="col-lg-6">
@@ -192,19 +198,12 @@
         <div class="tab-pane fade" id="tabMonthly">
             <!-- Monthly overview -->
             <div id="monthlyMainView">
-                <div class="row g-3">
-                    <div class="col-12 col-lg-8">
-                        <div class="card p-3">
-                            <h6 class="card-title mb-3"><?= t('report.monthly_spending') ?></h6>
-                            <div class="chart-container">
-                                <canvas id="chartMonthly"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-lg-4">
+                <details class="nl-top-panel" open>
+                    <summary><?= t('report.monthly_breakdown') ?></summary>
+                    <div class="nl-top-panel-grid">
                         <div class="card">
                             <div class="card-header py-2"><strong><?= t('report.monthly_breakdown') ?></strong> <span class="text-muted small"><?= t('report.click_view_daily') ?></span></div>
-                            <div class="table-scroll">
+                            <div class="table-scroll" tabindex="0">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -219,6 +218,12 @@
                                 </table>
                             </div>
                         </div>
+                    </div>
+                </details>
+                <div class="card p-3 mb-3">
+                    <h6 class="card-title mb-3"><?= t('report.monthly_spending') ?></h6>
+                    <div class="chart-container">
+                        <canvas id="chartMonthly"></canvas>
                     </div>
                 </div>
             </div>
@@ -258,19 +263,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="row g-3">
-                    <div class="col-12 col-lg-8">
-                        <div class="card p-3">
-                            <h6 class="card-title mb-3"><?= t('report.daily_spending') ?></h6>
-                            <div class="chart-container">
-                                <canvas id="chartDaily"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-lg-4">
+                <details class="nl-top-panel" open>
+                    <summary><?= t('report.daily_breakdown') ?></summary>
+                    <div class="nl-top-panel-grid">
                         <div class="card">
                             <div class="card-header py-2"><strong><?= t('report.daily_breakdown') ?></strong></div>
-                            <div class="table-scroll">
+                            <div class="table-scroll" tabindex="0">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -286,6 +284,12 @@
                             </div>
                         </div>
                     </div>
+                </details>
+                <div class="card p-3 mb-3">
+                    <h6 class="card-title mb-3"><?= t('report.daily_spending') ?></h6>
+                    <div class="chart-container">
+                        <canvas id="chartDaily"></canvas>
+                    </div>
                 </div>
                 <!-- Type & Idol Breakdown for selected month -->
                 <div class="row g-3 mt-2">
@@ -298,7 +302,7 @@
                         </div>
                         <div class="card mt-3">
                             <div class="card-header py-2"><strong><?= t('report.type_breakdown') ?></strong></div>
-                            <div class="table-scroll" style="max-height:300px">
+                            <div class="table-scroll" tabindex="0" style="max-height:300px">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -325,7 +329,7 @@
                         </div>
                         <div class="card mt-3">
                             <div class="card-header py-2"><strong><?= t('report.idol_breakdown') ?></strong></div>
-                            <div class="table-scroll" style="max-height:300px">
+                            <div class="table-scroll" tabindex="0" style="max-height:300px">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -363,7 +367,7 @@
                     <div class="col-lg-7">
                         <div class="card">
                             <div class="card-header py-2"><strong><?= t('report.all_members') ?></strong> <span class="text-muted small"><?= t('report.click_view_detail') ?></span></div>
-                            <div class="table-scroll">
+                            <div class="table-scroll" tabindex="0">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -429,7 +433,7 @@
                         </div>
                         <div class="card mt-3">
                             <div class="card-header py-2"><strong><?= t('report.type_breakdown') ?></strong></div>
-                            <div class="table-scroll" style="max-height:300px">
+                            <div class="table-scroll" tabindex="0" style="max-height:300px">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -457,7 +461,7 @@
                         </div>
                         <div class="card mt-3">
                             <div class="card-header py-2"><strong><?= t('report.monthly_breakdown') ?></strong></div>
-                            <div class="table-scroll" style="max-height:300px">
+                            <div class="table-scroll" tabindex="0" style="max-height:300px">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -498,7 +502,7 @@
                                 <button class="btn btn-primary btn-sm" id="btnTypeViewSel"><i class="bi bi-collection"></i> <span id="typeSelLabel"></span></button>
                                 <button class="btn btn-outline-secondary btn-sm" id="btnTypeClearSel"><?= t('items.clear') ?></button>
                             </div>
-                            <div class="table-scroll">
+                            <div class="table-scroll" tabindex="0">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -559,7 +563,7 @@
                 <div id="typeDetSplit" class="card p-2 mb-3 d-none flex-row flex-wrap gap-3 small"></div>
                 <div class="card">
                     <div class="card-header py-2"><strong><?= t('report.member_breakdown') ?></strong></div>
-                    <div class="table-scroll">
+                    <div class="table-scroll" tabindex="0">
                         <table class="table table-sm table-hover mb-0">
                             <thead>
                                 <tr>
@@ -591,7 +595,7 @@
                     <div class="col-lg-7">
                         <div class="card">
                             <div class="card-header py-2"><strong><?= t('report.monthly_breakdown') ?></strong></div>
-                            <div class="table-scroll">
+                            <div class="table-scroll" tabindex="0">
                                 <table class="table table-sm table-hover mb-0">
                                     <thead>
                                         <tr>
@@ -626,9 +630,9 @@
                     <div class="card">
                         <div class="card-header py-2 d-flex justify-content-between align-items-center">
                             <strong>Company Ranking</strong>
-                            <a href="idols.php" class="btn btn-outline-primary btn-sm px-2 py-0"><i class="bi bi-gear"></i> Manage</a>
+                            <a href="idols.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-gear" aria-hidden="true"></i> <?= t('common.manage') ?></a>
                         </div>
-                        <div class="table-scroll">
+                        <div class="table-scroll" tabindex="0">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -648,7 +652,7 @@
                     <!-- Groups detail panel -->
                     <div class="card mt-3" id="companyDetailCard" style="display:none">
                         <div class="card-header py-2"><strong><?= t('report.groups_under') ?> <span id="companyDetailName"></span></strong></div>
-                        <div class="table-scroll" style="max-height:300px">
+                        <div class="table-scroll" tabindex="0" style="max-height:300px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -683,9 +687,9 @@
                     <div class="card">
                         <div class="card-header py-2 d-flex justify-content-between align-items-center">
                             <strong>Group Ranking</strong>
-                            <a href="idols.php" class="btn btn-outline-primary btn-sm px-2 py-0"><i class="bi bi-gear"></i> Manage</a>
+                            <a href="idols.php" class="btn btn-outline-primary btn-sm"><i class="bi bi-gear" aria-hidden="true"></i> <?= t('common.manage') ?></a>
                         </div>
-                        <div class="table-scroll">
+                        <div class="table-scroll" tabindex="0">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -706,7 +710,7 @@
                     <!-- Members detail panel -->
                     <div class="card mt-3" id="groupDetailCard" style="display:none">
                         <div class="card-header py-2"><strong><?= t('report.members_of') ?> <span id="groupDetailName"></span></strong></div>
-                        <div class="table-scroll" style="max-height:300px">
+                        <div class="table-scroll" tabindex="0" style="max-height:300px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -785,7 +789,7 @@
                 <div class="col-lg-6">
                     <div class="card">
                         <div class="card-header py-2"><strong><?= t('report.se_weekday_breakdown') ?></strong></div>
-                        <div class="table-scroll" style="max-height:340px">
+                        <div class="table-scroll" tabindex="0" style="max-height:340px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead><tr><th><?= t('report.se_day') ?></th><th class="text-end"><?= t('common.items') ?></th><th class="text-end"><?= t('common.qty') ?></th><th class="text-end"><?= t('common.total_baht') ?></th><th style="width:100px"><?= t('common.share') ?></th></tr></thead>
                                 <tbody id="tableSeasonWeekday"></tbody>
@@ -796,7 +800,7 @@
                 <div class="col-lg-6">
                     <div class="card">
                         <div class="card-header py-2"><strong><?= t('report.se_month_breakdown') ?></strong></div>
-                        <div class="table-scroll" style="max-height:340px">
+                        <div class="table-scroll" tabindex="0" style="max-height:340px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead><tr><th><?= t('common.month') ?></th><th class="text-end"><?= t('common.items') ?></th><th class="text-end"><?= t('common.qty') ?></th><th class="text-end"><?= t('common.total_baht') ?></th><th style="width:100px"><?= t('common.share') ?></th></tr></thead>
                                 <tbody id="tableSeasonMonth"></tbody>
@@ -850,7 +854,7 @@
                             <strong>Unit Ranking</strong>
                             <span class="text-muted small"><?= t('report.un_includes') ?></span>
                         </div>
-                        <div class="table-scroll">
+                        <div class="table-scroll" tabindex="0">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -913,7 +917,7 @@
                 <div class="col-12 col-lg-5">
                     <div class="card">
                         <div class="card-header py-2"><strong><?= t('report.ev_breakdown') ?></strong></div>
-                        <div class="table-scroll">
+                        <div class="table-scroll" tabindex="0">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -964,7 +968,7 @@
             </div>
             <div class="card">
                 <div class="card-header py-2"><strong><?= t('report.tab_event_summary') ?></strong></div>
-                <div class="table-scroll">
+                <div class="table-scroll" tabindex="0">
                     <table class="table table-sm table-hover mb-0">
                         <thead>
                             <tr>
@@ -991,7 +995,7 @@
                 <div class="col-12 col-xl-7">
                     <div class="card">
                         <div class="card-header py-2"><strong><i class="bi bi-cash-coin"></i> <?= t('report.ti_expensive') ?></strong></div>
-                        <div class="table-scroll" style="max-height:520px">
+                        <div class="table-scroll" tabindex="0" style="max-height:520px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr>
@@ -1012,7 +1016,7 @@
                 <div class="col-12 col-xl-5">
                     <div class="card mb-3">
                         <div class="card-header py-2"><strong><i class="bi bi-repeat"></i> <?= t('report.ti_frequent') ?></strong></div>
-                        <div class="table-scroll" style="max-height:240px">
+                        <div class="table-scroll" tabindex="0" style="max-height:240px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr><th style="width:40px">#</th><th><?= t('common.title') ?></th><th class="text-end"><?= t('common.items') ?></th><th class="text-end"><?= t('common.qty') ?></th><th class="text-end"><?= t('common.total_baht') ?></th></tr>
@@ -1023,7 +1027,7 @@
                     </div>
                     <div class="card">
                         <div class="card-header py-2"><strong><i class="bi bi-rulers"></i> <?= t('report.ti_avg_by_type') ?></strong></div>
-                        <div class="table-scroll" style="max-height:240px">
+                        <div class="table-scroll" tabindex="0" style="max-height:240px">
                             <table class="table table-sm table-hover mb-0">
                                 <thead>
                                     <tr><th><?= t('common.type') ?></th><th class="text-end">Avg ฿</th><th class="text-end">Min</th><th class="text-end">Max</th><th class="text-end"><?= t('common.items') ?></th></tr>
@@ -1051,7 +1055,7 @@
             </div>
             <div class="card">
                 <div class="card-header py-2"><strong><?= t('report.in_title') ?></strong> <span class="text-muted small"><?= t('report.click_view_detail') ?></span></div>
-                <div class="table-scroll">
+                <div class="table-scroll" tabindex="0">
                     <table class="table table-sm table-hover mb-0">
                         <thead>
                             <tr>
@@ -1070,7 +1074,7 @@
         </div>
 
     </div>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>window.I18N=<?= json_encode(loadLang(), JSON_UNESCAPED_UNICODE) ?>;window.LANG='<?= currentLang() ?>';</script>

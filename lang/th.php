@@ -6,6 +6,21 @@
  */
 
 return [
+    'nav.more' => 'เพิ่มเติม',
+    'nav.section_daily'    => 'ใช้งานประจำ',
+    'nav.section_insights' => 'รายงานและงบประมาณ',
+    'nav.section_data'     => 'จัดการข้อมูล',
+    'nav.section_admin'    => 'ดูแลระบบ',
+    'common.retry' => 'ลองใหม่',
+    'common.load_failed' => 'โหลดข้อมูลไม่สำเร็จ',
+    'items.select_multiple' => 'เลือกหลายรายการ',
+    'items.details' => 'รายละเอียดรายการซื้อ',
+    'items.sort_by' => 'เรียงตาม',
+    'items.sort_direction' => 'ทิศทางการเรียง',
+    'items.asc' => 'น้อยไปมาก',
+    'items.desc' => 'มากไปน้อย',
+    'items.apply_filters' => 'ใช้ตัวกรอง',
+    'items.save_failed' => 'บันทึกรายการไม่สำเร็จ กรุณาลองใหม่',
     // ── Navigation / chrome ────────────────────────────────────────────────
     'nav.dashboard' => 'แดชบอร์ด',
     'nav.items'     => 'รายการ',
@@ -462,7 +477,12 @@ return [
     'types.rename_orphans_ok' => 'อัปเดต {n} รายการแล้ว',
 
     // Item presets (v1.13.0)
-    'presets.title'          => 'Preset รายการ',
+    'presets.clone'         => 'ทำสำเนาพรีเซ็ต',
+    'presets.saved'         => 'บันทึกพรีเซ็ตแล้ว',
+    'presets.copy_name' => '{name} (สำเนา)',
+    'presets.save_failed' => 'บันทึกพรีเซ็ตไม่สำเร็จ กรุณาลองใหม่',
+    'presets.delete_failed' => 'ลบพรีเซ็ตไม่สำเร็จ กรุณาลองใหม่',
+    'presets.title'          => 'พรีเซ็ตรายการ',
     'presets.quick'          => 'Preset',
     'presets.pick'           => '— เลือก preset —',
     'presets.add'            => 'เพิ่ม Preset',

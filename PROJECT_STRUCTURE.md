@@ -8,7 +8,7 @@ numa-log/
 │       └── docker-build.yml      # GitHub Actions: build & publish Docker image to GHCR
 │
 ├── config.php                    # Constants, getDB(), initDB() + migrations, auth, CSRF, i18n helpers
-├── navbar.php                    # Shared top navbar partial (included by every page)
+├── navbar.php                    # Shared sidebar and mobile navigation
 ├── helpers_idol.php              # Idol-resolution helpers (ambiguous name detection, display hints)
 ├── helpers_report.php            # Report helpers: exclude-from-reports clauses, report date-range clauses
 │
@@ -18,10 +18,11 @@ numa-log/
 ├── budget.php                    # Budgets & spending goals (Insights / Progress / Monthly / Manage)
 ├── events.php                    # Named events, auto/bulk assign, ticket detection
 ├── idols.php                     # Idol entity tree + membership management
-├── types.php                     # Type categories (is_ticket, exclude_from_reports) + item presets card
+├── types.php                     # Type categories and per-type reporting
+├── presets.php                   # Search, add, edit, clone and delete item presets
 ├── users.php                     # User management (admin only)
-├── settings.php                  # App settings (admin only) — e.g. Import from Idol Track on/off
-├── backup.php                    # Backup & restore management (admin only)
+├── settings.php                  # Settings and admin backup/restore tabs
+├── backup.php                    # Legacy admin redirect to the backup tab
 ├── backup_upload.php             # Backup file upload handler
 ├── login.php                     # Login page (brute-force protected)
 ├── change_password_required.php  # Forced first-login password change
@@ -37,6 +38,13 @@ numa-log/
 ├── example.idols.xlsx            # Sample idol data for import
 │
 ├── assets/
+│   ├── ui.css                    # Shared navigation and responsive page styles
+│   ├── help.css                  # Responsive Help layouts and article styles
+│   ├── settings-backup.js        # Backup tab actions
+│   ├── presets.js               # Preset management and clone form
+│   ├── responsive-ui.js         # Mobile list and report/budget tab controls
+│   ├── help.js                   # Guide search and anchored accordion navigation
+│   ├── items-ui.js               # Mobile purchase cards, controls, and form total
 │   ├── i18n.js                   # Browser-side t() helper (reads window.I18N)
 │   ├── budget.js                 # Shared budget progress-bar / insights rendering
 │   └── sync.js                   # Cross-tab data sync (BroadcastChannel + localStorage fallback)

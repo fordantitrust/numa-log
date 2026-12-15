@@ -12,6 +12,21 @@
  */
 
 return [
+    'nav.more' => 'More',
+    'nav.section_daily'    => 'Daily use',
+    'nav.section_insights' => 'Reports & budgets',
+    'nav.section_data'     => 'Data management',
+    'nav.section_admin'    => 'Administration',
+    'common.retry' => 'Try again',
+    'common.load_failed' => 'Could not load data.',
+    'items.select_multiple' => 'Select items',
+    'items.details' => 'Purchase details',
+    'items.sort_by' => 'Sort by',
+    'items.sort_direction' => 'Sort direction',
+    'items.asc' => 'Ascending',
+    'items.desc' => 'Descending',
+    'items.apply_filters' => 'Apply filters',
+    'items.save_failed' => 'Could not save this item. Please try again.',
     // ── Navigation / chrome ────────────────────────────────────────────────
     'nav.dashboard' => 'Dashboard',
     'nav.items'     => 'Items',
@@ -468,6 +483,11 @@ return [
     'types.rename_orphans_ok' => 'Updated {n} items.',
 
     // Item presets (v1.13.0)
+    'presets.clone'         => 'Clone Preset',
+    'presets.saved'         => 'Preset saved.',
+    'presets.copy_name' => '{name} (copy)',
+    'presets.save_failed' => 'Could not save the preset. Please try again.',
+    'presets.delete_failed' => 'Could not delete the preset. Please try again.',
     'presets.title'          => 'Item Presets',
     'presets.quick'          => 'Preset',
     'presets.pick'           => '— Choose a preset —',

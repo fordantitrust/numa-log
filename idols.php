@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('idols.title') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -35,40 +35,24 @@
         }
     </style>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
 </head>
-<body>
+<body class="nl-redesign nl-idols">
 <script>
 window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts.body instanceof FormData) { const t = document.querySelector('meta[name="csrf-token"]')?.content; if (t && !opts.body.has('csrf_token')) opts.body.append('csrf_token', t); } if (!opts.cache) opts.cache = 'no-store'; return origFetch.call(this, url, opts); }; })(window.fetch);
 </script>
 
 <?php $navActive = 'idols'; $navIcon = 'bi-people'; $navTitle = t('idols.title'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
-    <div class="row g-3">
-        <!-- Tree View -->
-        <div class="col-12 col-lg-8">
-            <div class="card">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                    <strong><i class="bi bi-diagram-3"></i> <?= t('idols.hierarchy') ?></strong>
-                    <div>
-                        <?php if (ALLOW_RESEED): ?>
-                        <button class="btn btn-outline-secondary btn-sm me-1" onclick="seedData()">
-                            <i class="bi bi-arrow-clockwise"></i> <?= t('idols.reseed') ?>
-                        </button>
-                        <?php endif; ?>
-                        <button class="btn btn-primary btn-sm" onclick="showForm()">
-                            <i class="bi bi-plus-lg"></i> <?= t('common.add') ?>
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body" id="treeContainer">
-                    <div class="text-center text-muted py-4"><?= t('common.loading') ?></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Legend + Stats -->
-        <div class="col-12 col-lg-4">
+<main class="container-fluid nl-main nl-workspace py-3 py-lg-4">
+    <h1 class="nl-heading mb-3"><?= t('idols.title') ?></h1>
+    <details class="nl-top-panel" open>
+        <summary>
+            <span><?= t('idols.summary') ?> · <?= t('idols.legend') ?> · <?= t('idols.unmapped_title') ?>
+                <span class="badge bg-warning text-dark d-none ms-1" id="ambiguousSummary"></span>
+            </span>
+        </summary>
+        <div class="nl-top-panel-grid">
             <div class="card mb-3">
                 <div class="card-header py-2"><strong><?= t('idols.legend') ?></strong></div>
                 <div class="card-body py-2">
@@ -85,7 +69,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
 
             <div class="card mb-3" id="ambiguousCard" style="display:none">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <strong class="text-warning"><i class="bi bi-exclamation-triangle"></i> <?= t('idols.ambiguous_title') ?></strong>
                     <span class="badge bg-warning text-dark" id="ambiguousBadge">0</span>
                 </div>
@@ -104,12 +88,31 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                 </div>
             </div>
         </div>
+    </details>
+
+    <div class="card">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong><i class="bi bi-diagram-3"></i> <?= t('idols.hierarchy') ?></strong>
+            <div>
+                <?php if (ALLOW_RESEED): ?>
+                <button class="btn btn-outline-secondary btn-sm me-1" onclick="seedData()">
+                    <i class="bi bi-arrow-clockwise"></i> <?= t('idols.reseed') ?>
+                </button>
+                <?php endif; ?>
+                <button class="btn btn-primary btn-sm" onclick="showForm()">
+                    <i class="bi bi-plus-lg"></i> <?= t('common.add') ?>
+                </button>
+            </div>
+        </div>
+        <div class="card-body" id="treeContainer">
+            <div class="text-center text-muted py-4"><?= t('common.loading') ?></div>
+        </div>
     </div>
-</div>
+</main>
 
 <!-- Form Modal -->
 <div class="modal fade" id="formModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="formTitle"><?= t('idols.add_entity') ?></h5>
@@ -177,7 +180,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 
 <!-- Membership Modal (Add / Edit / Move) -->
 <div class="modal fade" id="membershipModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="mbTitle"><?= t('idols.add_membership_title') ?></h5>
@@ -227,7 +230,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 
 <!-- Ambiguous Mappings Modal -->
 <div class="modal fade" id="ambiguousModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('idols.resolve_title') ?></h5>
@@ -250,7 +253,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
+    <div class="modal-dialog modal-sm modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('idols.confirm_delete') ?></h5>
@@ -262,7 +265,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
+                <button type="button" class="btn nl-row-action btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
             </div>
         </div>
     </div>
@@ -293,6 +296,9 @@ async function loadTree() {
 
 function renderAmbiguousBadge(count) {
     const card = $('ambiguousCard');
+    const summary = $('ambiguousSummary');
+    summary.classList.toggle('d-none', count <= 0);
+    summary.textContent = count > 0 ? t('idols.ambiguous_title') + ': ' + count : '';
     if (count > 0) {
         $('ambiguousBadge').textContent = count;
         card.style.display = '';
@@ -324,16 +330,18 @@ function renderTree() {
             ? ` <span class="stat-muted">[${escHtml(entity.display_hint)}]</span>`
             : '';
         const btns = `
-            <button class="btn btn-outline-primary btn-sm px-1 py-0 ms-1" onclick="editEntity(${entity.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-            <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteEntity(${entity.id}, '${escJs(entity.name)}')" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
+            <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editEntity(${entity.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
+            <button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteEntity(${entity.id}, '${escJs(entity.name)}')" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
         `;
 
         let html = `<div class="tree-item depth-${depth}">`;
-        html += `<div class="tree-row d-flex align-items-center">
-            ${badge}
-            <strong class="ms-2">${escHtml(entity.name)}</strong>${hint}${mbIcon}
-            ${stats}
-            <span class="ms-auto">${btns}</span>
+        html += `<div class="tree-row nl-tree-row">
+            <div class="nl-tree-identity">
+                ${badge}
+                <strong>${escHtml(entity.name)}</strong>${hint}${mbIcon}
+                ${stats}
+            </div>
+            <div class="nl-tree-actions">${btns}</div>
         </div>`;
 
         if (children.length > 0) {
@@ -376,7 +384,7 @@ async function loadUnmapped() {
         $('unmappedPanel').innerHTML = unmapped.map(n =>
             `<div class="d-flex align-items-center justify-content-between py-1 border-bottom">
                 <span>${escHtml(n)}</span>
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="quickAdd('${escJs(n)}')" title="${t('common.add')}"><i class="bi bi-plus"></i></button>
+                <button class="btn nl-row-action flex-shrink-0 btn-outline-primary btn-sm" onclick="quickAdd('${escJs(n)}')" title="${t('common.add')}"><i class="bi bi-plus"></i></button>
             </div>`
         ).join('');
     }
@@ -537,8 +545,8 @@ function renderMemberships() {
                     <span class="ms-2">${primary}</span>
                 </div>
                 <div>
-                    <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editMembership(${m.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteMembership(${m.id})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
+                    <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editMembership(${m.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
+                    <button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteMembership(${m.id})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
                 </div>
             </div>
         `;

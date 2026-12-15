@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('types.title') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -26,65 +26,24 @@
         }
     </style>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
+    <script src="assets/responsive-ui.js?v=<?= APP_VERSION ?>.layout2" defer></script>
 </head>
-<body>
+<body class="nl-redesign nl-types">
 <script>
 window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts.body instanceof FormData) { const t = document.querySelector('meta[name="csrf-token"]')?.content; if (t && !opts.body.has('csrf_token')) opts.body.append('csrf_token', t); } if (!opts.cache) opts.cache = 'no-store'; return origFetch.call(this, url, opts); }; })(window.fetch);
 </script>
 
 <?php $navActive = 'types'; $navIcon = 'bi-tags'; $navTitle = t('types.title'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
-    <div class="row g-3">
-        <!-- Type List -->
-        <div class="col-12 col-lg-8">
-            <div class="card">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                    <strong><i class="bi bi-tags"></i> <?= t('types.categories') ?></strong>
-                    <button class="btn btn-primary btn-sm" onclick="showForm()">
-                        <i class="bi bi-plus-lg"></i> <?= t('common.add') ?>
-                    </button>
-                </div>
-                <div class="card-body p-0">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th style="width:40px">#</th>
-                                <th><?= t('types.name') ?></th>
-                                <th><?= t('types.description') ?></th>
-                                <th class="text-center" style="width:70px"><?= t('types.rows') ?></th>
-                                <th class="text-center" style="width:70px"><?= t('common.qty') ?></th>
-                                <th class="text-end" style="width:120px"><?= t('types.total_spent') ?></th>
-                                <th class="text-center" style="width:60px"><?= t('types.order') ?></th>
-                                <th style="width:80px"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="typeList">
-                            <tr><td colspan="8" class="text-center text-muted py-4"><?= t('common.loading') ?></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sidebar -->
-        <div class="col-12 col-lg-4">
+<main class="container-fluid nl-main nl-workspace py-3 py-lg-4">
+    <h1 class="nl-heading mb-3"><?= t('types.title') ?></h1>
+    <details class="nl-top-panel" open>
+        <summary><?= t('types.summary') ?> · <?= t('types.unmapped_title') ?></summary>
+        <div class="nl-top-panel-grid">
             <div class="card mb-3">
                 <div class="card-header py-2"><strong><?= t('types.summary') ?></strong></div>
                 <div class="card-body py-2" id="statsPanel">-</div>
-            </div>
-
-            <div class="card mb-3">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                    <strong><i class="bi bi-lightning-charge"></i> <?= t('presets.title') ?></strong>
-                    <button class="btn btn-primary btn-sm" onclick="showPresetForm()">
-                        <i class="bi bi-plus-lg"></i> <?= t('common.add') ?>
-                    </button>
-                </div>
-                <div class="card-body py-2">
-                    <div class="stat-muted mb-2"><?= t('presets.intro') ?></div>
-                    <div id="presetList"><div class="text-muted"><?= t('common.loading') ?></div></div>
-                </div>
             </div>
 
             <div class="card">
@@ -94,13 +53,41 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                 </div>
             </div>
         </div>
+    </details>
+
+    <div class="card">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong><i class="bi bi-tags"></i> <?= t('types.categories') ?></strong>
+            <button class="btn btn-primary btn-sm" onclick="showForm()">
+                <i class="bi bi-plus-lg"></i> <?= t('common.add') ?>
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 nl-card-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px">#</th>
+                        <th><?= t('types.name') ?></th>
+                        <th><?= t('types.description') ?></th>
+                        <th class="text-center" style="width:70px"><?= t('types.rows') ?></th>
+                        <th class="text-center" style="width:70px"><?= t('common.qty') ?></th>
+                        <th class="text-end" style="width:120px"><?= t('types.total_spent') ?></th>
+                        <th class="text-center" style="width:60px"><?= t('types.order') ?></th>
+                        <th style="width:124px"></th>
+                    </tr>
+                </thead>
+                <tbody id="typeList">
+                    <tr><td colspan="8" class="text-center text-muted py-4"><?= t('common.loading') ?></td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- Members by Type Report -->
     <div class="row g-3 mt-0">
         <div class="col-12">
             <div class="card">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <strong><i class="bi bi-people"></i> <?= t('types.members_by_type') ?></strong>
                     <span class="badge bg-secondary" id="reportBadge"><?= t('common.loading') ?></span>
                 </div>
@@ -110,11 +97,11 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <!-- Form Modal -->
 <div class="modal fade" id="formModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="formTitle"><?= t('types.add') ?></h5>
@@ -157,54 +144,9 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
     </div>
 </div>
 
-<!-- Preset Modal -->
-<div class="modal fade" id="presetModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="presetFormTitle"><?= t('presets.add') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="presetForm">
-                    <input type="hidden" id="pId">
-                    <div class="mb-2">
-                        <label class="form-label small"><?= t('presets.name') ?></label>
-                        <input type="text" class="form-control form-control-sm" id="pName" required placeholder="<?= t('presets.name_ph') ?>">
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small"><?= t('common.type') ?></label>
-                        <input type="text" class="form-control form-control-sm" id="pType" required list="pTypeList" autocomplete="off">
-                        <datalist id="pTypeList"></datalist>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small"><?= t('presets.price') ?></label>
-                        <input type="number" class="form-control form-control-sm" id="pPrice" min="0" step="0.01" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small"><?= t('presets.title_optional') ?></label>
-                        <input type="text" class="form-control form-control-sm" id="pTitle">
-                        <div class="form-text small"><?= t('presets.title_help') ?></div>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small"><?= t('types.sort_order') ?></label>
-                        <input type="number" class="form-control form-control-sm" id="pSort" value="0">
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="savePreset()">
-                    <i class="bi bi-check-lg"></i> <?= t('common.save') ?>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
+    <div class="modal-dialog modal-sm modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('types.confirm_delete') ?></h5>
@@ -216,7 +158,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
+                <button type="button" class="btn nl-row-action btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
             </div>
         </div>
     </div>
@@ -230,11 +172,9 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 const $ = id => document.getElementById(id);
 const fmt = n => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 let allTypes = [];
-let allPresets = [];
 
 document.addEventListener('DOMContentLoaded', () => {
     loadTypes();
-    loadPresets();
     loadMembersReport();
 });
 
@@ -244,89 +184,6 @@ async function loadTypes() {
     renderTable();
     renderStats();
     renderUnmapped(res.unmapped);
-    $('pTypeList').innerHTML = allTypes.map(ty => `<option value="${escHtml(ty.name)}"></option>`).join('');
-}
-
-// --- Item presets ---
-// Form fillers for the Add Item form. Items never reference a preset, so edits
-// and deletes here cannot change past data.
-async function loadPresets() {
-    const res = await fetch('api.php?action=preset_list').then(r => r.json());
-    allPresets = res.presets || [];
-    renderPresets();
-}
-
-function renderPresets() {
-    if (allPresets.length === 0) {
-        $('presetList').innerHTML = `<div class="text-muted">${t('presets.empty')}</div>`;
-        return;
-    }
-    $('presetList').innerHTML = allPresets.map(p => `
-        <div class="d-flex align-items-center justify-content-between py-1 border-bottom gap-2">
-            <div class="text-truncate">
-                <strong>${escHtml(p.name)}</strong> <span class="text-nowrap">฿${fmt(p.price_per_qty)}</span>
-                <div class="stat-muted text-truncate">${escHtml(p.type)}${p.title ? ' · ' + escHtml(p.title) : ''}</div>
-            </div>
-            <div class="text-nowrap">
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editPreset(${p.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deletePreset(${p.id})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function showPresetForm() {
-    $('pId').value = '';
-    $('presetForm').reset();
-    $('presetFormTitle').textContent = t('presets.add');
-    new bootstrap.Modal($('presetModal')).show();
-}
-
-function editPreset(id) {
-    const p = allPresets.find(x => x.id == id);
-    if (!p) return;
-    $('pId').value = p.id;
-    $('pName').value = p.name;
-    $('pType').value = p.type;
-    $('pPrice').value = p.price_per_qty;
-    $('pTitle').value = p.title || '';
-    $('pSort').value = p.sort_order;
-    $('presetFormTitle').textContent = t('presets.edit');
-    new bootstrap.Modal($('presetModal')).show();
-}
-
-async function savePreset() {
-    const form = $('presetForm');
-    if (!form.checkValidity()) { form.reportValidity(); return; }
-
-    const body = new FormData();
-    body.append('action', 'preset_save');
-    const id = $('pId').value;
-    if (id) body.append('id', id);
-    body.append('name', $('pName').value);
-    body.append('type', $('pType').value);
-    body.append('price_per_qty', $('pPrice').value);
-    body.append('title', $('pTitle').value);
-    body.append('sort_order', $('pSort').value);
-
-    const res = await fetch('api.php', { method: 'POST', body }).then(r => r.json());
-    if (res.error) { alert(res.error); return; }
-    bootstrap.Modal.getInstance($('presetModal')).hide();
-    if (res.warning === 'unknown_type') alert(t('presets.unknown_type', { type: $('pType').value.trim() }));
-    loadPresets();
-    notifyDataChanged('presets');
-}
-
-async function deletePreset(id) {
-    const p = allPresets.find(x => x.id == id);
-    if (!p || !confirm(t('presets.delete_confirm', { name: p.name }))) return;
-    const body = new FormData();
-    body.append('action', 'preset_delete');
-    body.append('id', id);
-    const res = await fetch('api.php', { method: 'POST', body }).then(r => r.json());
-    if (res.error) { alert(res.error); return; }
-    loadPresets();
-    notifyDataChanged('presets');
 }
 
 async function loadMembersReport() {
@@ -404,8 +261,8 @@ function renderTable() {
             <td class="text-end">${ty.total_price > 0 ? '฿' + fmt(ty.total_price) : '-'}</td>
             <td class="text-center">${ty.sort_order}</td>
             <td>
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editType(${ty.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteType(${ty.id}, '${escJs(ty.name)}')" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
+                <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editType(${ty.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
+                <button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteType(${ty.id}, '${escJs(ty.name)}')" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
             </td>
         </tr>
     `).join('');
@@ -436,7 +293,7 @@ function renderUnmapped(unmapped) {
         $('unmappedPanel').innerHTML = unmapped.map(n =>
             `<div class="d-flex align-items-center justify-content-between py-1 border-bottom">
                 <span>${escHtml(n)}</span>
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="quickAdd('${escJs(n)}')" title="${t('common.add')}"><i class="bi bi-plus"></i></button>
+                <button class="btn nl-row-action flex-shrink-0 btn-outline-primary btn-sm" onclick="quickAdd('${escJs(n)}')" title="${t('common.add')}"><i class="bi bi-plus"></i></button>
             </div>`
         ).join('');
     }

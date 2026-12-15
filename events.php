@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('events.title') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -24,68 +24,72 @@
         }
     </style>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
+    <script src="assets/responsive-ui.js?v=<?= APP_VERSION ?>.layout2" defer></script>
 </head>
-<body>
+<body class="nl-redesign nl-events">
 <script>
 window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts.body instanceof FormData) { const t = document.querySelector('meta[name="csrf-token"]')?.content; if (t && !opts.body.has('csrf_token')) opts.body.append('csrf_token', t); } if (!opts.cache) opts.cache = 'no-store'; return origFetch.call(this, url, opts); }; })(window.fetch);
 </script>
 
 <?php $navActive = 'events'; $navIcon = 'bi-calendar-event'; $navTitle = t('events.title'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
-    <div class="row g-3">
-        <!-- Event List -->
-        <div class="col-12 col-lg-8">
-            <div class="card">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                    <strong><i class="bi bi-calendar-event"></i> <?= t('events.title') ?></strong>
-                    <div class="d-flex gap-1">
-                        <?php if ($idoltrackOn): ?>
-                        <button class="btn btn-outline-primary btn-sm" onclick="openIdoltrack()">
-                            <i class="bi bi-cloud-download"></i> <?= t('events.idoltrack_import') ?>
-                        </button>
-                        <?php endif; ?>
-                        <button class="btn btn-primary btn-sm" onclick="showForm()">
-                            <i class="bi bi-plus-lg"></i> <?= t('events.add') ?>
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body p-0">
-                    <div class="alert alert-info small m-2 d-none" id="ticketSetupHint">
-                        <?= t('events.ticket_setup_hint') ?> <a href="types.php"><?= t('types.title') ?></a>
-                    </div>
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th style="width:150px"><?= t('events.date_range') ?></th>
-                                <th><?= t('events.name') ?></th>
-                                <th class="text-center" style="width:70px"><?= t('events.items_count') ?></th>
-                                <th class="text-end" style="width:120px"><?= t('events.total_spent') ?></th>
-                                <th class="text-center" style="width:130px"><?= t('events.ticket_status') ?></th>
-                                <th style="width:110px"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="eventList">
-                            <tr><td colspan="6" class="text-center text-muted py-4"><?= t('common.loading') ?></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sidebar -->
-        <div class="col-12 col-lg-4">
+<main class="container-fluid nl-main nl-workspace py-3 py-lg-4">
+    <h1 class="nl-heading mb-3"><?= t('events.title') ?></h1>
+    <details class="nl-top-panel" open>
+        <summary><?= t('types.summary') ?></summary>
+        <div class="nl-top-panel-grid">
             <div class="card">
                 <div class="card-header py-2"><strong><?= t('types.summary') ?></strong></div>
                 <div class="card-body py-2" id="statsPanel">-</div>
             </div>
         </div>
+    </details>
+
+    <div class="card">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong><i class="bi bi-calendar-event"></i> <?= t('events.title') ?></strong>
+            <div class="d-flex gap-1">
+                <?php if ($idoltrackOn): ?>
+                <button class="btn btn-outline-primary btn-sm" onclick="openIdoltrack()">
+                    <i class="bi bi-cloud-download"></i> <?= t('events.idoltrack_import') ?>
+                </button>
+                <?php endif; ?>
+                <button class="btn btn-primary btn-sm" onclick="showForm()">
+                    <i class="bi bi-plus-lg"></i> <?= t('events.add') ?>
+                </button>
+            </div>
+        </div>
+        <div class="nl-event-search">
+            <label class="form-label small mb-0" for="eventSearch"><?= t('common.search') ?></label>
+            <input type="search" id="eventSearch" class="form-control" aria-controls="eventList">
+        </div>
+        <div class="card-body p-0">
+            <div class="alert alert-info small m-2 d-none" id="ticketSetupHint">
+                <?= t('events.ticket_setup_hint') ?> <a href="types.php"><?= t('types.title') ?></a>
+            </div>
+            <table class="table table-hover mb-0 nl-card-table">
+                <thead>
+                    <tr>
+                        <th style="width:150px"><?= t('events.date_range') ?></th>
+                        <th><?= t('events.name') ?></th>
+                        <th class="text-center" style="width:70px"><?= t('events.items_count') ?></th>
+                        <th class="text-end" style="width:120px"><?= t('events.total_spent') ?></th>
+                        <th class="text-center" style="width:130px"><?= t('events.ticket_status') ?></th>
+                        <th style="width:124px"></th>
+                    </tr>
+                </thead>
+                <tbody id="eventList">
+                    <tr><td colspan="6" class="text-center text-muted py-4"><?= t('common.loading') ?></td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
+</main>
 
 <!-- Form Modal -->
 <div class="modal fade" id="formModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="formTitle"><?= t('events.add') ?></h5>
@@ -145,7 +149,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 <?php if ($idoltrackOn): ?>
 <!-- Idol Track Import Modal (hidden when switched off in Settings) -->
 <div class="modal fade" id="idoltrackModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="bi bi-cloud-download"></i> <?= t('events.idoltrack_import') ?></h5>
@@ -154,7 +158,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             <div class="modal-body pt-2">
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     <input type="search" class="form-control form-control-sm flex-grow-1" style="min-width:200px" id="itSearch" placeholder="<?= htmlspecialchars(t('events.idoltrack_search')) ?>">
-                    <div class="btn-group btn-group-sm" role="group">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="<?= t('dashboard.period') ?>">
                         <input type="radio" class="btn-check" name="itWhen" id="itWhenAll" value="all" checked>
                         <label class="btn btn-outline-secondary" for="itWhenAll"><?= t('events.idoltrack_all') ?></label>
                         <input type="radio" class="btn-check" name="itWhen" id="itWhenPast" value="past">
@@ -179,7 +183,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
+    <div class="modal-dialog modal-sm modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('events.confirm_delete') ?></h5>
@@ -192,7 +196,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
+                <button type="button" class="btn nl-row-action btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
             </div>
         </div>
     </div>
@@ -217,6 +221,7 @@ let ticketTypesCount = 0;
 const ticketStatus = ev => ev.is_not_attended == 1 ? 'not_attended' : (ev.is_free_entry == 1 ? 'free' : (ev.ticket_items_count > 0 ? 'ok' : 'missing'));
 
 document.addEventListener('DOMContentLoaded', loadEvents);
+$('eventSearch').addEventListener('input', renderTable);
 $('eFree').addEventListener('change', () => { if ($('eFree').checked) $('eNotAttended').checked = false; });
 $('eNotAttended').addEventListener('change', () => { if ($('eNotAttended').checked) $('eFree').checked = false; });
 
@@ -252,7 +257,14 @@ function renderTable() {
         return;
     }
 
-    $('eventList').innerHTML = allEvents.map(ev => {
+    const query = $('eventSearch').value.trim().toLocaleLowerCase();
+    const results = allEvents.filter(ev => [ev.name, ev.description, dateRange(ev)]
+        .some(value => (value || '').toLocaleLowerCase().includes(query)));
+    if (results.length === 0) {
+        $('eventList').innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">${t('items.no_match')}</td></tr>`;
+        return;
+    }
+    $('eventList').innerHTML = results.map(ev => {
         const autoBtn = ev.unassigned_same_date > 0
             ? `<button class="btn btn-outline-secondary btn-sm px-1 py-0 ms-1" onclick="autoAssign(${ev.id}, ${ev.unassigned_same_date}, '${escJs(dateRange(ev))}')"
                 title="${t('events.auto_assign')}"><i class="bi bi-link-45deg"></i> ${ev.unassigned_same_date}</button>`
@@ -271,8 +283,8 @@ function renderTable() {
             <td class="text-end">${ev.total_price > 0 ? '฿' + fmt(ev.total_price) : '-'}</td>
             <td class="text-center">${ticketBadge(ev)}</td>
             <td class="text-end">
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editEvent(${ev.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteEvent(${ev.id}, '${escJs(ev.name)}', ${ev.items_count})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
+                <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editEvent(${ev.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
+                <button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteEvent(${ev.id}, '${escJs(ev.name)}', ${ev.items_count})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
             </td>
         </tr>`;
     }).join('');
@@ -287,7 +299,7 @@ function renderStats() {
         <div>${t('events.stat_total')}: <strong>${total}</strong></div>
         <div>${t('events.stat_with_items')}: <strong>${withItems}</strong></div>
         ${missingTicket !== null ? `<div class="${missingTicket > 0 ? 'text-danger' : ''}">${t('events.stat_no_ticket')}: <strong>${missingTicket}</strong></div>` : ''}
-        <div class="mt-2 pt-2 border-top">${t('events.stat_spend')}: <strong>฿${fmt(totalSpend)}</strong></div>
+        <div>${t('events.stat_spend')}: <strong>฿${fmt(totalSpend)}</strong></div>
     `;
 }
 

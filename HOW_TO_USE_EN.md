@@ -316,7 +316,7 @@ Each entity shows its item count and total spending; 🔄 marks members with mor
 
 ---
 
-## 9. Type Management & Item Presets (types.php)
+## 9. Type Management & Item Presets
 
 ### Add Item Type
 
@@ -337,9 +337,9 @@ For spending you want on record but not mixed in with your merch — travel, gif
 - Exceptions: a budget pointed directly at the type counts it in full, and the Events page still counts it for ticket detection
 - **Renaming a type** leaves existing items on the old name (so they stop being excluded). Numa Log detects this and offers to update them
 
-### Item Presets
+### Item Presets (`presets.php`)
 
-For things you buy repeatedly at the same price (e.g. *Cheki ฿300*, *Deco Cheki* → type Pin Cheki ฿500). In the **Item Presets** card, add a button label, a type, a price and an optional title.
+For things you buy repeatedly at the same price (e.g. *Cheki ฿300*, *Deco Cheki* → type Pin Cheki ฿500). Open the **Item Presets** menu to add a button label, type, price and optional title. Use **Clone** to copy an existing preset into an editable form before saving it separately.
 
 - The Add Item / Clone form has a **Preset** dropdown — it fills type and price, and the title only if Title is empty
 - The price stays editable; a "changed from preset" note appears when it differs
@@ -369,7 +369,7 @@ All users can change their own password with the **"Change Password"** button. T
 
 ---
 
-## 11. Backup & Restore (backup.php)
+## 11. Backup & Restore (Settings → Backup & Restore)
 
 > Admin only
 

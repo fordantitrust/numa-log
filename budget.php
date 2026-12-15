@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('budget.page_title') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -44,22 +44,29 @@
         }
     </style>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
+    <script src="assets/responsive-ui.js?v=<?= APP_VERSION ?>.layout2" defer></script>
 </head>
-<body>
+<body class="nl-redesign nl-budget">
 <script>
 window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts.body instanceof FormData) { const t = document.querySelector('meta[name="csrf-token"]')?.content; if (t && !opts.body.has('csrf_token')) opts.body.append('csrf_token', t); } if (!opts.cache) opts.cache = 'no-store'; return origFetch.call(this, url, opts); }; })(window.fetch);
 </script>
 
 <?php $navActive = 'budget'; $navIcon = 'bi-piggy-bank'; $navTitle = t('budget.title'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
+<main class="container-fluid nl-main nl-workspace py-3 py-lg-4">
+
     <div class="mb-3">
-        <h5 class="mb-0"><i class="bi bi-piggy-bank text-primary"></i> <?= t('budget.page_title') ?></h5>
+        <h1 class="nl-heading mb-1"><?= t('budget.page_title') ?></h1>
         <div class="stat-muted"><?= t('budget.subtitle') ?></div>
     </div>
 
     <!-- Tabs: Progress (report) vs Manage (definitions) -->
-    <ul class="nav nav-pills mb-3 gap-1" role="tablist">
+    <div class="nl-tab-picker" data-tab-list="budgetTabs" hidden>
+        <label for="budgetView"><?= t('budget.page_title') ?></label>
+        <select class="form-select" id="budgetView"></select>
+    </div>
+    <ul class="nav nav-pills mb-3 gap-1" id="budgetTabs" role="tablist">
         <li class="nav-item">
             <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#paneInsights">
                 <i class="bi bi-graph-up-arrow"></i> <?= t('budget.tab_insights') ?>
@@ -85,29 +92,29 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
     <div class="tab-content">
         <!-- Progress / Report -->
         <div class="tab-pane fade" id="paneReport">
-            <div class="row g-3">
-                <div class="col-12 col-lg-8">
-                    <div class="card">
-                        <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <span><strong><i class="bi bi-graph-up-arrow"></i> <span id="reportPeriod"></span></strong>
-                                <span class="stat-muted ms-1 d-none d-sm-inline"><?= t('budget.report_hint') ?></span></span>
-                            <span class="d-flex align-items-center gap-2">
-                                <label class="small text-muted mb-0"><?= t('budget.month') ?></label>
-                                <input type="month" class="form-control form-control-sm" id="monthSelect" style="width:auto">
-                                <button class="btn btn-outline-primary btn-sm" onclick="addMonth()" title="<?= t('budget.add_for_month') ?>"><i class="bi bi-plus-lg"></i></button>
-                            </span>
-                        </div>
-                        <div class="card-body" id="budgetReport">
-                            <div class="text-center text-muted py-4"><?= t('common.loading') ?></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-lg-4">
+            <details class="nl-top-panel" open>
+                <summary><?= t('budget.summary') ?></summary>
+                <div class="nl-top-panel-grid">
                     <div class="card">
                         <div class="card-header py-2"><strong><i class="bi bi-calculator"></i> <?= t('budget.summary') ?></strong> <span class="text-muted small" id="summaryPeriod"></span></div>
                         <div class="card-body py-2" id="statsPanel">-</div>
                     </div>
                     <div id="allocationPanel"></div>
+                </div>
+            </details>
+
+            <div class="card">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span><strong><i class="bi bi-graph-up-arrow"></i> <span id="reportPeriod"></span></strong>
+                        <span class="stat-muted ms-1 d-none d-sm-inline"><?= t('budget.report_hint') ?></span></span>
+                    <span class="d-flex align-items-center gap-2">
+                        <label class="small text-muted mb-0" for="monthSelect"><?= t('budget.month') ?></label>
+                        <input type="month" class="form-control form-control-sm" id="monthSelect" style="width:auto">
+                        <button class="btn btn-outline-primary btn-sm" onclick="addMonth()" title="<?= t('budget.add_for_month') ?>"><i class="bi bi-plus-lg"></i></button>
+                    </span>
+                </div>
+                <div class="card-body" id="budgetReport">
+                    <div class="text-center text-muted py-4"><?= t('common.loading') ?></div>
                 </div>
             </div>
         </div>
@@ -115,16 +122,19 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
         <!-- Manage definitions -->
         <div class="tab-pane fade" id="paneManage">
             <!-- Allocation of the recurring Overall budget across sub-budgets -->
-            <div id="manageAllocationPanel" class="mb-3"></div>
+            <details class="nl-top-panel" open id="manageAllocationDetails" hidden>
+                <summary><?= t('budget.alloc_title') ?></summary>
+                <div class="nl-top-panel-grid" id="manageAllocationPanel"></div>
+            </details>
             <div class="card">
-                <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <span><strong><i class="bi bi-sliders"></i> <?= t('budget.tab_manage') ?></strong>
                         <span class="stat-muted ms-1 d-none d-sm-inline"><?= t('budget.manage_hint') ?></span></span>
                     <button class="btn btn-primary btn-sm" onclick="showForm()"><i class="bi bi-plus-lg"></i> <?= t('budget.add') ?></button>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover mb-0">
+                        <table class="table table-hover mb-0 nl-card-table">
                             <thead>
                                 <tr>
                                     <th style="width:40px">#</th>
@@ -134,7 +144,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                                     <th class="text-center"><?= t('budget.warn_pct') ?></th>
                                     <th class="text-center"><?= t('budget.danger_pct') ?></th>
                                     <th><?= t('budget.note') ?></th>
-                                    <th style="width:80px"></th>
+                                    <th style="width:124px"></th>
                                 </tr>
                             </thead>
                             <tbody id="budgetTable">
@@ -151,7 +161,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             <div class="card">
                 <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <span><strong><i class="bi bi-calendar3"></i> <?= t('budget.tab_monthly') ?></strong>
-                        <span class="stat-muted ms-1 d-none d-sm-inline"><?= t('budget.monthly_hint') ?></span></span>
+                        <span class="stat-muted nl-matrix-hint"><?= t('budget.monthly_hint') ?></span></span>
                     <span class="d-flex align-items-center gap-1">
                         <button class="btn btn-outline-primary btn-sm px-2" onclick="shiftYear(-1)" title="<?= t('budget.prev_year') ?>"><i class="bi bi-chevron-left"></i></button>
                         <strong class="mx-1" id="matrixYear" style="min-width:3.5rem;text-align:center"></strong>
@@ -159,7 +169,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
                     </span>
                 </div>
                 <div class="card-body p-0">
-                    <div class="table-responsive">
+                    <div class="table-responsive" tabindex="0" role="region" aria-label="<?= t('budget.tab_monthly') ?>">
                         <table class="table table-hover table-sm mb-0 matrix-table">
                             <thead><tr id="matrixHead"></tr></thead>
                             <tbody id="matrixBody">
@@ -178,11 +188,11 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             <div id="budgetInsightsRoot"></div>
         </div>
     </div>
-</div>
+</main>
 
 <!-- Form Modal -->
 <div class="modal fade" id="formModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="formTitle"><?= t('budget.add') ?></h5>
@@ -239,7 +249,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
+    <div class="modal-dialog modal-sm modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="delTitle"><?= t('budget.confirm_delete') ?></h5>
@@ -250,7 +260,7 @@ window.fetch = (function(origFetch) { return function(url, opts = {}) { if (opts
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
+                <button type="button" class="btn nl-row-action btn-danger btn-sm" onclick="confirmDelete()"><i class="bi bi-trash"></i> <?= t('common.delete') ?></button>
             </div>
         </div>
     </div>
@@ -340,9 +350,9 @@ function renderReport() {
         const tag = b.is_override
             ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-weight:500">${t('budget.custom_badge')}</span>`
             : `<span class="badge bg-light text-secondary border ms-1" style="font-weight:500">${t('budget.default_badge')}</span>`;
-        let actions = `<button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="setMonth(${i})" title="${t('budget.set_this_month')}"><i class="bi bi-pencil"></i></button>`;
+        let actions = `<button class="btn nl-row-action btn-outline-primary btn-sm" onclick="setMonth(${i})" title="${t('budget.set_this_month')}"><i class="bi bi-pencil"></i></button>`;
         if (b.is_override && b.has_default)
-            actions += ` <button class="btn btn-outline-secondary btn-sm px-1 py-0" onclick="resetMonth(${i})" title="${t('budget.reset_default')}"><i class="bi bi-arrow-counterclockwise"></i></button>`;
+            actions += ` <button class="btn nl-row-action btn-outline-secondary btn-sm" onclick="resetMonth(${i})" title="${t('budget.reset_default')}"><i class="bi bi-arrow-counterclockwise"></i></button>`;
         return Budget.renderBudgetBar(b, { tag, actions });
     }).join('');
 }
@@ -350,7 +360,9 @@ function renderReport() {
 // Manage tab — recurring default definitions with edit/delete.
 function renderTable() {
     // Allocation of the recurring Overall default across recurring sub-budgets.
-    $('manageAllocationPanel').innerHTML = Budget.renderAllocationSummary(defaults);
+    const allocation = Budget.renderAllocationSummary(defaults);
+    $('manageAllocationPanel').innerHTML = allocation;
+    $('manageAllocationDetails').hidden = !allocation.trim();
     if (defaults.length === 0) {
         $('budgetTable').innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">${t('budget.none')}</td></tr>`;
         return;
@@ -366,8 +378,8 @@ function renderTable() {
             <td class="text-center text-danger fw-semibold">${b.danger_pct}%</td>
             <td class="stat-muted">${Budget.escHtml(b.note || '')}</td>
             <td>
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editBudget(${b.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
-                <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteBudget(${b.id})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
+                <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editBudget(${b.id})" title="${t('common.edit')}"><i class="bi bi-pencil"></i></button>
+                <button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteBudget(${b.id})" title="${t('common.delete')}"><i class="bi bi-trash"></i></button>
             </td>
         </tr>`).join('');
 }
@@ -577,18 +589,26 @@ function renderMatrix() {
     $('matrixBody').innerHTML = matrixData.scopes.map((s, i) => {
         const badge = `<span class="badge ${SCOPE_BADGE[s.scope_type] || 'bg-secondary'}" style="font-weight:500">${Budget.escHtml(Budget.scopeTypeLabel(s.scope_type))}</span>`;
         const name  = s.scope_type === 'overall' ? '' : ` <strong>${Budget.escHtml(Budget.scopeLabel(s))}</strong>`;
-        const scopeCell = `<td class="col-scope">${badge}${name}</td>`;
-        const defCell = s.default
-            ? `<td class="cell" onclick="editDefaultFromMatrix(${i})">${Budget.fmtMoney(s.default.amount)}</td>`
-            : `<td class="cell is-empty" onclick="editDefaultFromMatrix(${i})">—</td>`;
+        const scopeCell = `<th scope="row" class="col-scope">${badge}${name}</th>`;
+        const defClass = s.default ? '' : ' is-empty';
+        const defAmount = s.default ? Budget.fmtMoney(s.default.amount) : '—';
+        const defCell = `<td class="cell${defClass}">
+            <button type="button" class="nl-matrix-action" onclick="editDefaultFromMatrix(${i})">${defAmount}</button>
+        </td>`;
         const monthCells = matrixData.months.map(ym => {
             const cell = s.cells[ym];
-            if (cell) {
-                return `<td class="cell is-custom" onclick="setMonthFromMatrix(${i},'${ym}')">${Budget.fmtMoney(cell.amount)} `
-                     + `<i class="bi bi-arrow-counterclockwise reset" title="${t('budget.reset_default')}" onclick="event.stopPropagation();resetMonthFromMatrix(${i},'${ym}')"></i></td>`;
-            }
-            if (s.default) return `<td class="cell" onclick="setMonthFromMatrix(${i},'${ym}')">${Budget.fmtMoney(s.default.amount)}</td>`;
-            return `<td class="cell is-empty" onclick="setMonthFromMatrix(${i},'${ym}')">—</td>`;
+            const effective = cell || s.default;
+            const amount = effective ? Budget.fmtMoney(effective.amount) : '—';
+            const stateClass = cell ? ' is-custom' : (effective ? '' : ' is-empty');
+            const reset = cell
+                ? `<button type="button" class="nl-matrix-action nl-matrix-reset" title="${t('budget.reset_default')}"
+                    aria-label="${t('budget.reset_default')}" onclick="resetMonthFromMatrix(${i},'${ym}')">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                </button>`
+                : '';
+            return `<td class="cell${stateClass}">
+                <button type="button" class="nl-matrix-action" onclick="setMonthFromMatrix(${i},'${ym}')">${amount}</button>${reset}
+            </td>`;
         }).join('');
         return `<tr>${scopeCell}${defCell}${monthCells}</tr>`;
     }).join('');

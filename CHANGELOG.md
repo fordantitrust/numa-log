@@ -4,6 +4,21 @@ All notable changes to Numa Log are documented here.
 
 ---
 
+## v1.16.0 (2026-12-15)
+
+### Navigation and responsive layout
+
+- Grouped the desktop sidebar and mobile More menu into daily use, reports and budgets, data management, and administration. Help is the final link.
+- Reworked Dashboard around spending and the current-month budget. Moved supporting panels above the main content so tables and charts can use the full width.
+- Added mobile purchase cards, a filter panel, bulk selection, and a full-screen form with a running total. Excel export follows the selected date field.
+- Added mobile cards to Events, budgets, types, users, and backups, and added view selectors to Reports and Budgets. Updated the login and password change screens.
+
+### Presets, Settings, and Help
+
+- Added a dedicated Item Presets page with search and an editable Clone action.
+- Combined Settings and Backup & Restore in one admin page. Old backup links redirect to the Backup & Restore tab.
+- Redesigned Thai and English Help with search, task shortcuts, and a collapsible table of contents.
+
 ## v1.15.0 (2026-12-08)
 
 ### Settings

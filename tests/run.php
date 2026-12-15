@@ -1918,6 +1918,18 @@ assertJson('setting_list defaults idoltrack_enabled=1', apiGet($BASE_URL, 'setti
 assertStatus('setting_save rejects an unknown key', apiPost($BASE_URL, 'setting_save', ['key' => 'nope', 'value' => '1'], $CSRF, $COOKIE_FILE), 400);
 assertStatus('setting_save rejects a non-0/1 value', apiPost($BASE_URL, 'setting_save', ['key' => 'idoltrack_enabled', 'value' => 'yes'], $CSRF, $COOKIE_FILE), 400);
 assertStatus('settings.php opens for admin', httpGet("{$BASE_URL}/settings.php", $COOKIE_FILE), 200);
+$backupTabPage = httpGet("{$BASE_URL}/settings.php?tab=backup", $COOKIE_FILE);
+if ($backupTabPage['status'] === 200 && str_contains($backupTabPage['body'], 'id="backupList"')) {
+    pass('Admin can open the Backup tab in Settings');
+} else {
+    fail('Admin can open the Backup tab in Settings', 'Expected the backup list in the settings page');
+}
+$oldBackupPage = httpGet("{$BASE_URL}/backup.php", $COOKIE_FILE);
+if ($oldBackupPage['status'] === 302 && stripos($oldBackupPage['headers'], 'Location: settings.php?tab=backup') !== false) {
+    pass('Old backup link redirects to the Backup tab');
+} else {
+    fail('Old backup link redirects to the Backup tab', 'Expected the settings tab redirect');
+}
 
 // Linked event to check that saving while off keeps the link
 $itOffId = (int) (json_decode(apiPost($BASE_URL, 'event_save', [
@@ -1960,6 +1972,8 @@ assertJson('Non-admin setting_save → 403', apiPost($BASE_URL, 'setting_save', 
 $setUserPage = httpGet("{$BASE_URL}/settings.php", $setUserCookie);
 if ($setUserPage['status'] === 302) pass('Non-admin settings.php → redirect');
 else                                fail('Non-admin settings.php → redirect', 'HTTP ' . $setUserPage['status']);
+assertStatus('Non-admin cannot open the Backup tab directly', httpGet("{$BASE_URL}/settings.php?tab=backup", $setUserCookie), 302);
+assertStatus('Non-admin still cannot use the backup API', apiGet($BASE_URL, 'backup_list', [], $setUserCookie), 403);
 unlink($setUserCookie);
 
 // 12m. Turn it back on; cleanup

@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('nav.dashboard') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -36,34 +36,40 @@
             .summary-card .kpi-value { font-size: 1.3rem; }
         }
     </style>
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
 </head>
-<body>
+<body class="nl-redesign nl-dashboard">
 
 <?php $navActive = 'dashboard'; $navIcon = 'bi-speedometer2'; $navTitle = t('nav.dashboard'); require __DIR__ . '/navbar.php'; ?>
 
-<div class="container-fluid py-3">
+<main class="container-fluid nl-main py-3 py-lg-4">
     <!-- Period selector -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h5 class="mb-0"><i class="bi bi-graph-up-arrow text-primary"></i> <?= t('dashboard.overview_title') ?></h5>
-        <div class="d-flex align-items-center gap-3">
+        <h1 class="nl-heading mb-0"><?= t('dashboard.overview_title') ?></h1>
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <div class="form-check form-switch mb-0 d-none" id="excludedToggleWrap">
                 <input class="form-check-input" type="checkbox" id="chkIncludeExcluded">
                 <label class="form-check-label small text-muted" for="chkIncludeExcluded"><?= t('excluded.toggle') ?></label>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <label class="small text-muted mb-0"><?= t('dashboard.period') ?></label>
+                <label class="small text-muted mb-0" for="periodSelect"><?= t('dashboard.period') ?></label>
                 <select class="form-select form-select-sm" id="periodSelect" style="width:auto">
                     <option value="all"><?= t('dashboard.period_all') ?></option>
                     <option value="last12"><?= t('dashboard.period_last12') ?></option>
                 </select>
             </div>
+            <a class="btn btn-primary d-none d-lg-inline-flex" href="items.php?add=1"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= t('items.add_item') ?></a>
         </div>
     </div>
 
+    <div class="alert alert-light border d-none" id="dashboardStatus" role="status">
+        <span id="dashboardMessage"></span>
+        <button class="btn btn-outline-primary d-none" id="dashboardRetry" type="button" onclick="loadDashboard()"><?= t('common.retry') ?></button>
+    </div>
     <!-- KPI Cards -->
     <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3">
-            <div class="card summary-card p-3 h-100">
+        <div class="col-6 col-lg-3 nl-spend-cell">
+            <div class="card summary-card nl-spend p-3 h-100">
                 <div class="small opacity-75"><i class="bi bi-cash-stack"></i> <?= t('dashboard.kpi_total_spent') ?></div>
                 <div class="kpi-value" id="kpiSpent">&#3647;0</div>
                 <div class="small opacity-75" id="kpiSpentSub">&nbsp;</div>
@@ -97,37 +103,17 @@
         <div class="col-12">
             <div class="card p-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="card-title mb-0"><i class="bi bi-piggy-bank text-primary"></i> <?= t('budget.dashboard_title') ?></h6>
-                    <a href="budget.php" class="btn btn-outline-primary btn-sm py-0"><i class="bi bi-gear"></i> <?= t('common.manage') ?></a>
+                    <h6 class="card-title mb-0"><i class="bi bi-piggy-bank text-primary"></i> <?= t('budget.dashboard_title') ?> <span class="text-body-secondary" id="budgetMonth"></span></h6>
+                    <a href="budget.php" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1 flex-shrink-0"><i class="bi bi-gear" aria-hidden="true"></i> <?= t('common.manage') ?></a>
                 </div>
                 <div id="budgetCard"><div class="text-muted small"><?= t('common.loading') ?></div></div>
             </div>
         </div>
     </div>
 
-    <!-- Monthly trend + Type doughnut -->
-    <div class="row g-3 mb-3">
-        <div class="col-12 col-lg-8">
-            <div class="card p-3 h-100">
-                <h6 class="card-title mb-3"><?= t('dashboard.monthly_trend') ?></h6>
-                <div class="chart-container">
-                    <canvas id="chartMonthly"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-lg-4">
-            <div class="card p-3 h-100">
-                <h6 class="card-title mb-3"><?= t('dashboard.by_type_share') ?></h6>
-                <div class="chart-container sm">
-                    <canvas id="chartType"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Top members + Top groups + Company doughnut -->
-    <div class="row g-3">
-        <div class="col-12 col-lg-4">
+    <details class="nl-top-panel" open>
+        <summary><?= t('dashboard.top_members') ?> · <?= t('dashboard.top_groups') ?></summary>
+        <div class="nl-top-panel-grid">
             <div class="card h-100">
                 <div class="card-header py-2"><strong><i class="bi bi-person-hearts"></i> <?= t('dashboard.top_members') ?></strong></div>
                 <div class="table-responsive">
@@ -137,8 +123,6 @@
                     </table>
                 </div>
             </div>
-        </div>
-        <div class="col-12 col-lg-4">
             <div class="card h-100">
                 <div class="card-header py-2"><strong><i class="bi bi-diagram-3"></i> <?= t('dashboard.top_groups') ?></strong></div>
                 <div class="table-responsive">
@@ -149,16 +133,41 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-lg-4">
+    </details>
+
+    <!-- Trend and breakdowns -->
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card p-3 h-100">
+                <h6 class="card-title mb-3"><?= t('dashboard.monthly_trend') ?></h6>
+                <div class="chart-container">
+                    <canvas id="chartMonthly" role="img" aria-label="<?= t('dashboard.monthly_trend') ?>"></canvas>
+                    <p class="nl-chart-message text-body-secondary d-none"></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card p-3 h-100">
+                <h6 class="card-title mb-3"><?= t('dashboard.by_type_share') ?></h6>
+                <div class="chart-container sm">
+                    <canvas id="chartType" role="img" aria-label="<?= t('dashboard.by_type_share') ?>"></canvas>
+                    <p class="nl-chart-message text-body-secondary d-none"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
             <div class="card p-3 h-100">
                 <h6 class="card-title mb-3"><?= t('dashboard.by_company_share') ?></h6>
                 <div class="chart-container sm">
-                    <canvas id="chartCompany"></canvas>
+                    <canvas id="chartCompany" role="img" aria-label="<?= t('dashboard.by_company_share') ?>"></canvas>
+                    <p class="nl-chart-message text-body-secondary d-none"></p>
                 </div>
             </div>
         </div>
     </div>
-</div>
+    <a class="btn btn-primary nl-add mt-3 d-lg-none" href="items.php?add=1"><i class="bi bi-plus-lg" aria-hidden="true"></i> <?= t('items.add_item') ?></a>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>window.I18N=<?= json_encode(loadLang(), JSON_UNESCAPED_UNICODE) ?>;window.LANG='<?= currentLang() ?>';</script>
@@ -167,6 +176,8 @@
 <script>
 const $ = id => document.getElementById(id);
 let chartMonthly, chartType, chartCompany;
+let dashboardRequest = 0;
+let budgetRequest = 0;
 
 // Shared with report.php and items.php so the whole app agrees on one mode. The
 // banner/footnote text differs between the two states so it is always clear which
@@ -190,11 +201,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Budgets are tied to the current calendar month, independent of the period selector.
 async function loadBudgetCard() {
-    const month = new Date().toLocaleDateString('en-CA').slice(0, 7);
+    const request = ++budgetRequest;
+    const now = new Date();
+    const month = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }).slice(0, 7);
+    $('budgetMonth').textContent = '· ' + new Intl.DateTimeFormat(window.LANG === 'th' ? 'th-TH' : 'en', {
+        month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok',
+    }).format(now);
     const url = 'api.php?action=budget_progress&month=' + month + (includeExcluded ? '&include_excluded=1' : '');
-    const res = await fetch(url, { cache: 'no-store' }).then(r => r.json());
     const el = $('budgetCard');
-    if (!res || res.error) { el.innerHTML = ''; return; }
+    el.textContent = t('common.loading');
+    const res = await fetch(url, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+    if (request !== budgetRequest) return;
+    if (!res || res.error) {
+        el.innerHTML = `<span>${t('common.load_failed')}</span> <button type="button" class="btn btn-outline-primary" onclick="loadBudgetCard()">${t('common.retry')}</button>`;
+        return;
+    }
     const budgets = res.budgets || [];
     if (budgets.length === 0) {
         el.innerHTML = `<div class="text-muted small"><a href="budget.php" class="text-decoration-none">${t('budget.dashboard_none')}</a></div>`;
@@ -223,11 +244,21 @@ function currentRange() {
 }
 
 async function loadDashboard() {
+    const request = ++dashboardRequest;
+    $('dashboardStatus').classList.remove('d-none');
+    $('dashboardMessage').textContent = t('common.loading');
+    $('dashboardRetry').classList.add('d-none');
     const { from, to } = currentRange();
     const params = new URLSearchParams({ action: 'report_dashboard', date_from: from, date_to: to });
     if (includeExcluded) params.set('include_excluded', '1');
-    const res = await fetch('api.php?' + params, { cache: 'no-store' }).then(r => r.json());
-    if (res.error) { alert(res.error); return; }
+    const res = await fetch('api.php?' + params, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+    if (request !== dashboardRequest) return;
+    if (!res?.kpis) {
+        $('dashboardMessage').textContent = res?.error || t('common.load_failed');
+        $('dashboardRetry').classList.remove('d-none');
+        return;
+    }
+    $('dashboardStatus').classList.add('d-none');
 
     // Only offer the toggle once a type is actually flagged — users who never use
     // the feature should see no extra chrome.
@@ -286,10 +317,22 @@ function renderKpis(k, excluded) {
     }
 }
 
+function chartCanRender(canvasId, hasData) {
+    const canvas = $(canvasId);
+    const message = canvas.nextElementSibling;
+    const ready = hasData && typeof Chart !== 'undefined';
+    canvas.classList.toggle('d-none', !ready);
+    message.classList.toggle('d-none', ready);
+    message.textContent = hasData ? t('common.load_failed') : t('common.no_data');
+    return ready;
+}
+
 function renderMonthly(data) {
     const labels = data.map(d => d.month);
     const values = data.map(d => d.total_price);
     if (chartMonthly) chartMonthly.destroy();
+    chartMonthly = null;
+    if (!chartCanRender('chartMonthly', values.length > 0)) return;
     chartMonthly = new Chart($('chartMonthly'), {
         type: 'bar',
         data: {
@@ -328,6 +371,7 @@ function renderDoughnut(existing, canvasId, data, labelKey) {
     const labels = slices.map(s => s.label);
     const values = slices.map(s => s.value);
     if (existing) existing.destroy();
+    if (!chartCanRender(canvasId, values.some(value => value > 0))) return null;
     return new Chart($(canvasId), {
         type: 'doughnut',
         data: {

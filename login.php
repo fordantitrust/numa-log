@@ -96,46 +96,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('login.title') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-    <style>
-        :root { --primary: #7c3aed; --primary-hover: #6d28d9; }
-        body { background: #f3f4f6; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-        .btn-primary { background: var(--primary); border-color: var(--primary); }
-        .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-        .login-card { width: 100%; max-width: 400px; border: none; box-shadow: 0 4px 24px rgba(0,0,0,.1); border-radius: 12px; }
-        .login-header { background: var(--primary); color: white; border-radius: 12px 12px 0 0; padding: 2rem; text-align: center; }
-        @media (max-width: 575.98px) {
-            input[type="text"], input[type="password"] { font-size: 16px !important; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
 </head>
-<body>
-    <div class="card login-card">
-        <div class="login-header">
-            <i class="bi bi-stars" style="font-size: 2.5rem;"></i>
-            <h4 class="mt-2 mb-0">Numa Log</h4>
-        </div>
+<body class="nl-redesign nl-auth">
+    <main class="card nl-auth-card">
+        <header class="nl-auth-header">
+            <span class="nl-auth-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+            <p class="nl-auth-brand">Numa Log</p>
+            <h1 class="nl-heading mb-0"><?= t('login.title') ?></h1>
+        </header>
         <div class="card-body p-4">
             <?php if ($error): ?>
-                <div class="alert alert-danger py-2 small"><?= htmlspecialchars($error) ?></div>
+                <div class="alert alert-danger py-2 small" role="alert"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
             <form method="POST">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken()) ?>">
                 <div class="mb-3">
-                    <label class="form-label small"><?= t('login.username') ?></label>
+                    <label class="form-label" for="auth-username"><?= t('login.username') ?></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        <input type="text" class="form-control" name="username" value="<?= htmlspecialchars($_POST['username'] ?? '') ?>" required autofocus>
+                        <input type="text" class="form-control" id="auth-username" name="username" autocomplete="username" value="<?= htmlspecialchars($_POST['username'] ?? '') ?>" required autofocus>
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label small"><?= t('login.password') ?></label>
+                    <label class="form-label" for="auth-password"><?= t('login.password') ?></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        <input type="password" class="form-control" name="password" required>
+                        <input type="password" class="form-control" id="auth-password" name="password" autocomplete="current-password" required>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">
@@ -155,6 +146,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="<?= htmlspecialchars(langUrl('th')) ?>" class="btn btn-outline-secondary btn-sm py-0 px-2<?= currentLang() === 'th' ? ' active' : '' ?>">TH</a>
             </span>
         </div>
-    </div>
+    </main>
 </body>
 </html>

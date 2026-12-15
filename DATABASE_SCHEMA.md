@@ -96,7 +96,7 @@ Report queries pick the membership whose `start_date` ≤ `items.order_date` ≤
 > *are* filtered.
 
 ### `item_presets` (v13)
-Form fillers for the Preset dropdown in the Add Item form (managed on `types.php`).
+Form fillers for the Preset dropdown in the Add Item form (managed on `presets.php`).
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INTEGER PK | Auto-increment ID |

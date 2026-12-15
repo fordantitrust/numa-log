@@ -3,7 +3,7 @@
 <html lang="<?= currentLang() ?>">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= t('nav.items') ?> - Numa Log</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -82,8 +82,9 @@
         }
     </style>
     <meta name="csrf-token" content="<?= htmlspecialchars(csrfToken()) ?>">
+    <link rel="stylesheet" href="assets/ui.css?v=<?= APP_VERSION ?>.layout4">
 </head>
-<body>
+<body class="nl-redesign nl-items">
 <script>
 // Auto-append CSRF token to all FormData POST requests + force no-store cache mode.
 // The no-store option bypasses the browser HTTP cache regardless of any stale
@@ -112,12 +113,18 @@ $navIcon = 'bi-list-ul';
 $navTitle = t('nav.items');
 $navExtra = '';
 if (ALLOW_IMPORT) {
-    $navExtra = '<button class="btn btn-outline-light btn-sm me-2" onclick="showImportModal()"><i class="bi bi-file-earmark-arrow-up"></i><span> ' . t('items.import_excel') . '</span></button>';
+    $navExtra = '<button class="btn btn-outline-secondary btn-sm mb-2" onclick="bootstrap.Offcanvas.getInstance(document.getElementById(&quot;nlMenu&quot;))?.hide(); showImportModal()"><i class="bi bi-file-earmark-arrow-up"></i><span> ' . t('items.import_excel') . '</span></button>';
 }
 require __DIR__ . '/navbar.php';
 ?>
 
-<div class="container-fluid py-3">
+<main class="container-fluid nl-main py-3 py-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="nl-heading mb-0"><?= t('nav.items') ?></h1>
+        <button type="button" class="btn btn-primary d-none d-lg-inline-block" onclick="showFormModal()">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= t('items.add_item') ?>
+        </button>
+    </div>
     <!-- Pending resolution banner (v5) -->
     <div id="pendingBanner" class="alert alert-warning d-none justify-content-between align-items-center py-2 mb-3">
         <span><i class="bi bi-exclamation-triangle"></i>
@@ -168,12 +175,9 @@ require __DIR__ . '/navbar.php';
 
     <!-- Filters -->
     <div class="card mb-3">
-        <div class="card-header py-2 d-flex justify-content-between align-items-center">
+        <div class="card-header py-2 d-flex flex-wrap gap-2 justify-content-between align-items-center">
             <strong><i class="bi bi-funnel"></i> <?= t('items.filters_title') ?></strong>
             <div class="d-flex gap-1">
-                <button type="button" class="btn btn-primary btn-sm" onclick="showFormModal()">
-                    <i class="bi bi-plus-lg"></i> <?= t('items.add_item') ?>
-                </button>
                 <button type="button" class="btn btn-outline-success btn-sm" onclick="exportExcel()">
                     <i class="bi bi-file-earmark-arrow-down"></i> <?= t('items.export') ?>
                 </button>
@@ -181,23 +185,28 @@ require __DIR__ . '/navbar.php';
         </div>
         <div class="card-body py-2">
             <form id="filterForm" class="row g-2 align-items-end">
-                <div class="col-12 col-md-6">
-                    <label class="form-label small mb-0"><?= t('common.search') ?></label>
+                <div class="col">
+                    <label class="form-label small mb-0" for="fSearch"><?= t('common.search') ?></label>
                     <input type="text" class="form-control form-control-sm" id="fSearch" placeholder="<?= t('items.search_ph') ?>">
                 </div>
-                <div class="col-6 col-md-2">
-                    <label class="form-label small mb-0"><?= t('items.date_field') ?></label>
+                <div class="col-auto d-md-none">
+                    <button id="itemFilterToggle" type="button" class="btn btn-outline-primary" aria-controls="itemFilterPanel" aria-expanded="false"><i class="bi bi-funnel" aria-hidden="true"></i> <?= t('items.filters_title') ?></button>
+                </div>
+                <div class="col-12 nl-filter-panel" id="itemFilterPanel">
+                <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small mb-0" for="fDateField"><?= t('items.date_field') ?></label>
                     <select class="form-select form-select-sm" id="fDateField">
                         <option value="order_date"><?= t('items.order_date') ?></option>
                         <option value="event_date"><?= t('items.event_date') ?></option>
                     </select>
                 </div>
-                <div class="col-6 col-md-2">
-                    <label class="form-label small mb-0"><?= t('items.from') ?></label>
+                <div class="col-6 col-md-4">
+                    <label class="form-label small mb-0" for="fDateFrom"><?= t('items.from') ?></label>
                     <input type="date" class="form-control form-control-sm" id="fDateFrom">
                 </div>
-                <div class="col-6 col-md-2">
-                    <label class="form-label small mb-0"><?= t('items.to') ?></label>
+                <div class="col-6 col-md-4">
+                    <label class="form-label small mb-0" for="fDateTo"><?= t('items.to') ?></label>
                     <input type="date" class="form-control form-control-sm" id="fDateTo">
                 </div>
                 <div class="col-6 col-md-3">
@@ -235,8 +244,34 @@ require __DIR__ . '/navbar.php';
                         <i class="bi bi-x-lg"></i> <?= t('items.clear') ?>
                     </button>
                 </div>
+                <div class="col-6 d-md-none">
+                    <button type="button" class="btn btn-primary w-100" onclick="applyItemFilters()"><?= t('items.apply_filters') ?></button>
+                </div>
+                </div>
+                </div>
             </form>
+            <div class="d-flex flex-wrap gap-2 mt-2" id="itemFilterChips"></div>
         </div>
+    </div>
+
+    <div id="itemStatus" class="alert alert-light border d-none" role="status">
+        <span id="itemMessage"></span>
+        <button type="button" class="btn btn-outline-primary d-none" id="itemRetry"><?= t('common.retry') ?></button>
+    </div>
+    <div class="d-md-none mb-3">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <select id="itemSort" class="form-select w-auto flex-grow-1" aria-label="<?= t('items.sort_by') ?>">
+                <?php foreach (['order_date' => 'items.order_date', 'event_date' => 'items.event_date', 'title' => 'common.title', 'idol' => 'common.idol', 'type' => 'common.type', 'price_per_qty' => 'items.price_qty', 'qty' => 'common.qty'] as $sort => $label): ?>
+                    <option value="<?= $sort ?>"><?= t($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select id="itemSortDir" class="form-select w-auto" aria-label="<?= t('items.sort_direction') ?>">
+                <option value="desc"><?= t('items.desc') ?></option>
+                <option value="asc"><?= t('items.asc') ?></option>
+            </select>
+        </div>
+        <button type="button" id="itemSelectMode" class="btn btn-outline-primary" aria-pressed="false"><?= t('items.select_multiple') ?></button>
+        <label class="d-none align-items-center gap-2 ms-2" id="itemSelectAllWrap"><input type="checkbox" id="itemSelectAll"> <?= t('common.select_all') ?></label>
     </div>
 
     <!-- Bulk Action Bar -->
@@ -256,6 +291,7 @@ require __DIR__ . '/navbar.php';
         </div>
     </div>
 
+    <div class="d-md-none d-grid gap-2 mb-2" id="itemCards"></div>
     <!-- Data Table -->
     <div class="card">
         <div class="table-responsive">
@@ -272,11 +308,11 @@ require __DIR__ . '/navbar.php';
                         <th data-sort="price_per_qty" class="sort-icon text-end"><?= t('items.price_qty') ?></th>
                         <th data-sort="qty" class="sort-icon text-end"><?= t('common.qty') ?></th>
                         <th class="text-end"><?= t('common.total') ?></th>
-                        <th style="width:110px" class="text-center"><?= t('common.actions') ?></th>
+                        <th style="width:174px" class="text-center"><?= t('common.actions') ?></th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <tr><td colspan="10" class="text-center py-4 text-muted"><?= t('items.loading_data') ?></td></tr>
+                    <tr><td colspan="11" class="text-center py-4 text-muted"><?= t('items.loading_data') ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -294,15 +330,30 @@ require __DIR__ . '/navbar.php';
             <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
         </div>
     </div>
+    <button type="button" class="btn btn-primary nl-add mt-3 d-lg-none" onclick="showFormModal()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= t('items.add_item') ?>
+    </button>
+</main>
+
+<div class="modal fade" id="itemDetails" tabindex="-1" aria-labelledby="itemDetailsTitle">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="itemDetailsTitle"><?= t('items.details') ?></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= t('common.close') ?>"></button>
+            </div>
+            <dl id="itemDetailsBody" class="modal-body mb-0"></dl>
+        </div>
+    </div>
 </div>
 
 <!-- Form Modal -->
-<div class="modal fade" id="formModal" tabindex="-1">
-    <div class="modal-dialog">
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-md-down">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="formTitle"><?= t('items.add_item') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= t('common.close') ?>"></button>
             </div>
             <div class="modal-body">
                 <form id="itemForm">
@@ -313,15 +364,15 @@ require __DIR__ . '/navbar.php';
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label small"><?= t('items.order_date') ?></label>
+                            <label class="form-label small" for="itemOrderDate"><?= t('items.order_date') ?></label>
                             <input type="date" class="form-control form-control-sm" id="itemOrderDate" required>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small"><?= t('items.event_date') ?></label>
+                            <label class="form-label small" for="itemEventDate"><?= t('items.event_date') ?></label>
                             <input type="date" class="form-control form-control-sm" id="itemEventDate">
                         </div>
                         <div class="col-12">
-                            <label class="form-label small"><?= t('events.event_label') ?></label>
+                            <label class="form-label small" for="itemEventName"><?= t('events.event_label') ?></label>
                             <div class="sd-wrap">
                                 <input type="text" class="form-control form-control-sm" id="itemEventName" autocomplete="off" placeholder="<?= t('events.no_event_ph') ?>" style="padding-right:28px">
                                 <button type="button" class="sd-clear d-none" id="itemEventClear" onclick="clearItemEvent()" title="<?= t('events.clear_event') ?>"><i class="bi bi-x-lg"></i></button>
@@ -330,11 +381,11 @@ require __DIR__ . '/navbar.php';
                             </div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small"><?= t('common.title') ?></label>
+                            <label class="form-label small" for="itemTitle"><?= t('common.title') ?></label>
                             <input type="text" class="form-control form-control-sm" id="itemTitle" required>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small"><?= t('common.idol') ?></label>
+                            <label class="form-label small" for="itemIdol"><?= t('common.idol') ?></label>
                             <div class="sd-wrap">
                                 <input type="text" class="form-control form-control-sm" id="itemIdol" required autocomplete="off" placeholder="<?= t('items.search_or_type') ?>">
                                 <input type="hidden" id="itemIdolId">
@@ -343,27 +394,29 @@ require __DIR__ . '/navbar.php';
                             <div class="form-text small text-info" id="itemIdolHint" style="display:none"></div>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small"><?= t('common.type') ?></label>
+                            <label class="form-label small" for="itemType"><?= t('common.type') ?></label>
                             <div class="sd-wrap">
                                 <input type="text" class="form-control form-control-sm" id="itemType" required autocomplete="off" placeholder="<?= t('items.search_or_type') ?>">
                                 <div class="sd-list" id="typeDropdown"></div>
                             </div>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small"><?= t('items.price_per_qty_label') ?></label>
-                            <input type="number" class="form-control form-control-sm" id="itemPrice" min="0" step="0.01" required>
+                            <label class="form-label small" for="itemPrice"><?= t('items.price_per_qty_label') ?></label>
+                            <input type="number" inputmode="decimal" class="form-control form-control-sm" id="itemPrice" min="0" step="0.01" required>
                             <div class="form-text small d-none" id="itemPresetHint"></div>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small"><?= t('common.qty') ?></label>
-                            <input type="number" class="form-control form-control-sm" id="itemQty" min="1" value="1" required>
+                            <label class="form-label small" for="itemQty"><?= t('common.qty') ?></label>
+                            <input type="number" inputmode="numeric" class="form-control form-control-sm" id="itemQty" min="1" value="1" required>
                         </div>
                     </div>
+                    <p class="mt-3 mb-0 fw-semibold"><?= t('common.total') ?> <output id="itemFormTotal" for="itemPrice itemQty"></output></p>
+                    <p class="alert alert-danger mt-3 mb-0 d-none" id="itemSaveError" role="alert"></p>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="saveItem()">
+                <button type="submit" form="itemForm" id="itemSave" class="btn btn-primary btn-sm">
                     <i class="bi bi-check-lg"></i> <?= t('common.save') ?>
                 </button>
             </div>
@@ -406,7 +459,7 @@ require __DIR__ . '/navbar.php';
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('common.cancel') ?></button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete()">
+                <button type="button" class="btn nl-row-action btn-danger btn-sm" onclick="confirmDelete()">
                     <i class="bi bi-trash"></i> <?= t('common.delete') ?>
                 </button>
             </div>
@@ -471,6 +524,7 @@ require __DIR__ . '/navbar.php';
 <script>window.I18N=<?= json_encode(loadLang(), JSON_UNESCAPED_UNICODE) ?>;window.LANG='<?= currentLang() ?>';</script>
 <script src="assets/i18n.js?v=<?= APP_VERSION ?>"></script>
 <script src="assets/sync.js?v=<?= APP_VERSION ?>"></script>
+<script src="assets/items-ui.js?v=<?= APP_VERSION ?>.layout2"></script>
 <script>
 const $ = id => document.getElementById(id);
 let currentSort = 'order_date';
@@ -490,7 +544,14 @@ function eventDateRange(ev) { return ev.end_date && ev.end_date !== ev.event_dat
 function eventDisplay(ev) { return `${ev.name} (${eventDateRange(ev)})`; }
 
 // --- Init ---
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
+    setupResponsiveItems();
+    setupSort();
+    setupFilterEvents();
+    initItems();
+});
+
+async function initItems() {
     const urlParams = new URLSearchParams(window.location.search);
     const pDateFrom = urlParams.get('date_from');
     const pDateTo   = urlParams.get('date_to');
@@ -502,7 +563,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (pDateFrom) $('fDateFrom').value = pDateFrom;
     if (pDateTo)   $('fDateTo').value   = pDateTo;
 
-    await loadFilters();
+    setItemStatus(t('common.loading'));
+    try { await loadFilters(); }
+    catch (_) {
+        setItemStatus(t('common.load_failed'), initItems);
+        return;
+    }
 
     if (pIdol) msIdol.setSelected([pIdol]);
     if (pTypes.length) msType.setSelected(pTypes);
@@ -512,20 +578,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     loadData();
-    setupSort();
-    setupFilterEvents();
+    if (urlParams.get('add') === '1') {
+        const url = new URL(location.href);
+        url.searchParams.delete('add');
+        history.replaceState(history.state, '', url);
+        showFormModal();
+    }
 
     // อัพเดทดรอปดาวน์เมื่อมีการเปลี่ยน idol/type/event จากแท็บอื่น
-    onDataChanged(() => { loadFilters(); });
+    onDataChanged(() => { loadFilters().catch(() => {}); });
 
     // safety net: รีเฟรชเมื่อสลับกลับมาที่แท็บนี้ (กรณีพลาดสัญญาณ broadcast)
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) loadFilters();
+        if (!document.hidden) loadFilters().catch(() => {});
     });
-});
+}
 
 function setupSort() {
     document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.tabIndex = 0;
+        th.addEventListener('keydown', e => {
+            if (!['Enter', ' '].includes(e.key)) return;
+            e.preventDefault();
+            th.click();
+        });
         th.addEventListener('click', () => {
             const col = th.dataset.sort;
             if (currentSort === col) {
@@ -534,9 +610,7 @@ function setupSort() {
                 currentSort = col;
                 currentDir = 'asc';
             }
-            document.querySelectorAll('th[data-sort]').forEach(h => h.className = 'sort-icon');
-            th.className = currentDir === 'asc' ? 'sort-asc' : 'sort-desc';
-            if (['price_per_qty', 'qty'].includes(col)) th.classList.add('text-end');
+            updateSortIndicators();
             currentPage = 1;
             loadData();
         });
@@ -544,9 +618,13 @@ function setupSort() {
 }
 
 function setupFilterEvents() {
-    $('fSearch').addEventListener('input', () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(() => { currentPage = 1; loadData(); }, 300); });
+    updateSortIndicators();
+    $('fSearch').addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(onItemFilterChange, 300);
+    });
     ['fDateField', 'fDateFrom', 'fDateTo'].forEach(id => {
-        $(id).addEventListener('change', () => { currentPage = 1; loadData(); });
+        $(id).addEventListener('change', onItemFilterChange);
     });
     $('fPerPage').addEventListener('change', () => { currentPage = 1; loadData(); });
     $('chkIncludeExcluded').addEventListener('change', e => {
@@ -554,13 +632,6 @@ function setupFilterEvents() {
         localStorage.setItem('numalog.includeExcluded', includeExcluded ? '1' : '0');
         currentPage = 1;
         loadData();
-    });
-    // When adding/cloning, keep the filter's From date in sync with the order date
-    // so the next clone references the value the user just entered.
-    $('itemOrderDate').addEventListener('change', () => {
-        if ($('itemId').value) return;                       // add/clone only
-        if ($('fDateField').value !== 'order_date') return;  // filter must be keyed by order_date
-        $('fDateFrom').value = $('itemOrderDate').value;
     });
     $('itemPrice').addEventListener('input', updatePresetHint);
 }
@@ -577,12 +648,17 @@ async function loadFilters() {
         api('api.php?action=filters'),
         api('api.php?action=preset_list').catch(() => ({})),
     ]);
-    presetsData = presetRes.presets || [];
+    if (filtersData.error) throw new Error(filtersData.error);
+    if (Array.isArray(presetRes.presets)) {
+        presetsData = presetRes.presets;
+        if ($('formModal').classList.contains('show')) renderPresetBar(false);
+    }
     const evRes = await api('api.php?action=event_list');
+    if (evRes.error) throw new Error(evRes.error);
     eventsData = evRes.events || [];
-    msIdol = initMultiSelect('msIdol', () => filtersData.idols, () => { currentPage = 1; loadData(); });
-    msType = initMultiSelect('msType', () => filtersData.types, () => { currentPage = 1; loadData(); });
-    msEvent = initMultiSelect('msEvent', () => eventsData.map(eventDisplay), () => { currentPage = 1; loadData(); });
+    msIdol = initMultiSelect('msIdol', () => filtersData.idols, onItemFilterChange);
+    msType = initMultiSelect('msType', () => filtersData.types, onItemFilterChange);
+    msEvent = initMultiSelect('msEvent', () => eventsData.map(eventDisplay), onItemFilterChange);
     initSearchableDropdown('itemIdol', 'idolDropdown', () => filtersData.idols);
     initSearchableDropdown('itemType', 'typeDropdown', () => filtersData.types);
     initSearchableDropdown('bulkTypeName', 'bulkTypeDropdown', () => filtersData.types);
@@ -632,7 +708,7 @@ function initSearchableDropdown(inputId, listId, getItems) {
             list.innerHTML = `<div class="sd-empty">${t('items.no_match_add')}</div>`;
         } else {
             list.innerHTML = items.map((item, i) =>
-                `<div class="sd-item" data-idx="${i}" data-val="${escHtml(item)}">${highlightMatch(item, q)}</div>`
+                `<div class="sd-item" data-idx="${i}" data-val="${escAttr(item)}">${highlightMatch(item, q)}</div>`
             ).join('');
         }
         list.classList.add('show');
@@ -690,8 +766,14 @@ function initMultiSelect(wrapId, getItems, onChange) {
             selected.forEach(val => {
                 const tag = document.createElement('span');
                 tag.className = 'badge badge-idol d-inline-flex align-items-center gap-1';
-                tag.innerHTML = escHtml(val) + '<i class="bi bi-x" style="cursor:pointer;font-size:10px"></i>';
-                tag.querySelector('i').addEventListener('click', e => {
+                tag.textContent = val;
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'nl-ms-remove';
+                remove.setAttribute('aria-label', t('items.clear') + ': ' + val);
+                remove.textContent = '×';
+                tag.append(remove);
+                remove.addEventListener('click', e => {
                     e.stopPropagation();
                     selected = selected.filter(v => v !== val);
                     renderBox(); renderList(); onChange(selected);
@@ -709,10 +791,10 @@ function initMultiSelect(wrapId, getItems, onChange) {
         } else {
             lst.innerHTML = items.map(item => {
                 const sel = selected.includes(item);
-                return `<div class="ms-item${sel ? ' sel' : ''}" data-val="${escHtml(item)}">
+                return `<button type="button" class="ms-item${sel ? ' sel' : ''}" data-val="${escAttr(item)}" aria-pressed="${sel}">
                     <i class="bi ${sel ? 'bi-check-square-fill' : 'bi-square'}" style="color:${sel ? 'var(--primary)' : '#adb5bd'}"></i>
                     ${escHtml(item)}
-                </div>`;
+                </button>`;
             }).join('');
             lst.querySelectorAll('.ms-item').forEach(el => {
                 el.addEventListener('click', () => {
@@ -724,9 +806,31 @@ function initMultiSelect(wrapId, getItems, onChange) {
         }
     }
 
-    box.addEventListener('click', () => { srch.value = ''; renderList(); drop.classList.toggle('show'); });
+    box.tabIndex = 0;
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', wrap.previousElementSibling.textContent.trim());
+    const close = () => drop.classList.remove('show');
+    const toggle = () => {
+        srch.value = '';
+        renderList();
+        if (drop.classList.toggle('show')) srch.focus();
+    };
+    box.addEventListener('click', toggle);
+    box.addEventListener('keydown', e => {
+        if (e.target === box && ['Enter', ' '].includes(e.key)) {
+            e.preventDefault();
+            toggle();
+        }
+    });
+    wrap.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && drop.classList.contains('show')) {
+            e.stopPropagation();
+            close();
+            box.focus();
+        }
+    });
     srch.addEventListener('input', renderList);
-    document.addEventListener('click', e => { if (!wrap.contains(e.target)) drop.classList.remove('show'); });
+    document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
 
     renderBox();
     wrap._msInst = {
@@ -743,6 +847,11 @@ function initMultiSelect(wrapId, getItems, onChange) {
 }
 
 async function loadData() {
+    clearTimeout(debounceTimer);
+    const request = ++itemRequest;
+    clearSelection();
+    renderFilterChips();
+    setItemStatus(t('common.loading'));
     const params = new URLSearchParams({
         action: 'list',
         page: currentPage,
@@ -762,8 +871,21 @@ async function loadData() {
         if (ev) params.append('event_id[]', ev.id);
     });
 
-    const res = await api('api.php?' + params);
+    const res = await api('api.php?' + params).catch(() => null);
+    if (request !== itemRequest) return;
+    if (!res?.summary) {
+        setItemStatus(res?.error || t('common.load_failed'), loadData);
+        return;
+    }
+    const lastPage = Math.max(1, res.total_pages);
+    if (currentPage > lastPage) {
+        currentPage = lastPage;
+        return loadData();
+    }
+    setItemStatus('');
     renderTable(res);
+    renderItemCards(res.data || []);
+    attachCheckboxListeners();
     renderPagination(res);
     renderSummary(res);
 }
@@ -835,25 +957,24 @@ function renderTable(res) {
             <td>${dateCell(r.order_date, 'order_date')}</td>
             <td>${renderEventCell(r)}</td>
             <td>${escHtml(r.title)}</td>
-            <td><span class="badge badge-idol filter-clickable" title="${t('items.filter_by_this_value')}" onclick="filterByIdol('${escJs(r.idol)}')">${escHtml(r.idol)}</span></td>
-            <td><span class="badge badge-type filter-clickable" title="${t('items.filter_by_this_value')}" onclick="filterByType('${escJs(r.type)}')">${escHtml(r.type)}</span></td>
+            <td><span class="badge badge-idol filter-clickable" title="${t('items.filter_by_this_value')}" onclick="filterByIdol('${escAttr(escJs(r.idol))}')">${escHtml(r.idol)}</span></td>
+            <td><span class="badge badge-type filter-clickable" title="${t('items.filter_by_this_value')}" onclick="filterByType('${escAttr(escJs(r.type))}')">${escHtml(r.type)}</span></td>
             <td class="text-end">${formatNumber(r.price_per_qty)}</td>
             <td class="text-end">${r.qty}</td>
             <td class="text-end fw-semibold">${formatNumber(r.total_price)}</td>
             <td class="text-center text-nowrap">
-                <button class="btn btn-outline-secondary btn-sm px-1 py-0" onclick="cloneItem(${r.id})" title="${t('common.clone')}">
+                <button class="btn nl-row-action btn-outline-secondary btn-sm" onclick="cloneItem(${r.id})" title="${t('common.clone')}">
                     <i class="bi bi-copy"></i>
                 </button>
-                <button class="btn btn-outline-primary btn-sm px-1 py-0" onclick="editItem(${r.id})" title="${t('common.edit')}">
+                <button class="btn nl-row-action btn-outline-primary btn-sm" onclick="editItem(${r.id})" title="${t('common.edit')}">
                     <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-outline-danger btn-sm px-1 py-0" onclick="deleteItem(${r.id}, '${escJs(r.title)}')" title="${t('common.delete')}">
+                <button class="btn nl-row-action btn-outline-danger btn-sm" onclick="deleteItem(${r.id}, '${escAttr(escJs(r.title))}')" title="${t('common.delete')}">
                     <i class="bi bi-trash"></i>
                 </button>
             </td>
         </tr>
     `).join('');
-    attachCheckboxListeners();
 }
 
 function renderPagination(res) {
@@ -918,6 +1039,7 @@ function showFormModal(id = null) {
     $('itemIdolHint').style.display = 'none';
     $('itemIdolHint').innerHTML = '';
     $('itemForm').reset();
+    $('itemOrderDate').value = new Date().toLocaleDateString('en-CA');
     const filterFrom = $('fDateFrom').value;
     if (filterFrom) {
         if ($('fDateField').value === 'event_date') {
@@ -928,31 +1050,37 @@ function showFormModal(id = null) {
     }
     $('formTitle').textContent = id ? t('items.edit_item') : t('items.add_item');
     renderPresetBar();
-    new bootstrap.Modal($('formModal')).show();
+    bootstrap.Modal.getOrCreateInstance($('formModal')).show();
 }
 
 // --- Presets ---
 // Form fillers only: a preset copies type/price (and title, if the field is empty)
 // into the form. Nothing links the saved item back to the preset.
-function renderPresetBar() {
+function renderPresetBar(reset = true) {
     const bar = $('presetBar');
-    activePreset = null;
-    updatePresetHint();
+    if (reset) {
+        activePreset = null;
+        updatePresetHint();
+    }
     const show = !$('itemId').value && presetsData.length > 0;   // add/clone only, never edit
     bar.classList.toggle('d-none', !show);
     bar.classList.toggle('d-flex', show);
     const sel = $('presetSelect');
+    const selectedId = reset ? '' : sel.value;
     if (!show) { sel.innerHTML = ''; return; }
     // Option label: "Deco Cheki — ฿500.00 (Pin Cheki)"; the type is shown only when it differs from the name.
     sel.innerHTML = `<option value="">${escHtml(t('presets.pick'))}</option>` +
-        presetsData.map((p, i) => {
+        presetsData.map(p => {
             const extra = p.type !== p.name ? ` (${escHtml(p.type)})` : '';
-            return `<option value="${i}">${escHtml(p.name)} — ฿${formatNumber(p.price_per_qty)}${extra}</option>`;
+            return `<option value="${p.id}">${escHtml(p.name)} — ฿${formatNumber(p.price_per_qty)}${extra}</option>`;
         }).join('');
-    sel.value = '';
+    sel.value = presetsData.some(p => String(p.id) === selectedId) ? selectedId : '';
     if (!sel._presetInit) {
         sel._presetInit = true;
-        sel.addEventListener('change', () => { if (sel.value !== '') applyPreset(presetsData[+sel.value]); });
+        sel.addEventListener('change', () => {
+            const preset = presetsData.find(p => String(p.id) === sel.value);
+            if (preset) applyPreset(preset);
+        });
     }
 }
 
@@ -962,6 +1090,7 @@ function applyPreset(p) {
     if (p.title && $('itemTitle').value.trim() === '') $('itemTitle').value = p.title;
     activePreset = p;
     updatePresetHint();
+    updateItemTotal();
     // Focus + select the price so an override is just "type the new number".
     $('itemPrice').focus();
     $('itemPrice').select();
@@ -978,8 +1107,11 @@ function updatePresetHint() {
 }
 
 async function editItem(id) {
-    const res = await api('api.php?action=get&id=' + id);
-    if (res.error) { alert(res.error); return; }
+    const res = await api('api.php?action=get&id=' + id).catch(() => null);
+    if (!res?.data) {
+        alert(res?.error || t('common.load_failed'));
+        return;
+    }
     const d = res.data;
     $('itemId').value = d.id;
     $('itemOrderDate').value = d.order_date || '';
@@ -996,12 +1128,15 @@ async function editItem(id) {
     $('itemQty').value = d.qty;
     $('formTitle').textContent = t('items.edit_item');
     renderPresetBar();
-    new bootstrap.Modal($('formModal')).show();
+    bootstrap.Modal.getOrCreateInstance($('formModal')).show();
 }
 
 async function cloneItem(id) {
-    const res = await api('api.php?action=get&id=' + id);
-    if (res.error) { alert(res.error); return; }
+    const res = await api('api.php?action=get&id=' + id).catch(() => null);
+    if (!res?.data) {
+        alert(res?.error || t('common.load_failed'));
+        return;
+    }
     const d = res.data;
     const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
     const filterFrom = $('fDateFrom').value;
@@ -1023,10 +1158,14 @@ async function cloneItem(id) {
     $('itemQty').value = d.qty;
     $('formTitle').textContent = t('items.clone_item');
     renderPresetBar();
-    new bootstrap.Modal($('formModal')).show();
+    bootstrap.Modal.getOrCreateInstance($('formModal')).show();
 }
 
 async function saveItem(explicitIdolId) {
+    const button = $('itemSave');
+    if (button.disabled) return;
+    const error = $('itemSaveError');
+    error.classList.add('d-none');
     const form = $('itemForm');
     if (!form.checkValidity()) { form.reportValidity(); return; }
 
@@ -1046,17 +1185,29 @@ async function saveItem(explicitIdolId) {
     body.append('price_per_qty', $('itemPrice').value);
     body.append('qty', $('itemQty').value);
 
-    showLoading(true);
-    const res = await fetch('api.php', { method: 'POST', body });
-    const json = await res.json().catch(() => ({}));
-    showLoading(false);
+    let res, json;
+    button.disabled = true;
+    try {
+        res = await fetch('api.php', { method: 'POST', body });
+        json = await res.json();
+    } catch (_) {
+        error.textContent = t('items.save_failed');
+        error.classList.remove('d-none');
+        return;
+    } finally {
+        button.disabled = false;
+    }
 
     // 409 = ambiguous idol name — show picker to disambiguate
     if (res.status === 409 && Array.isArray(json.candidates)) {
         showIdolPicker(json.name || $('itemIdol').value, json.candidates);
         return;
     }
-    if (json.error) { alert(json.error); return; }
+    if (!res.ok || !json.success || json.error) {
+        error.textContent = json.error || t('items.save_failed');
+        error.classList.remove('d-none');
+        return;
+    }
     bootstrap.Modal.getInstance($('formModal')).hide();
 
     // Tell the user at the moment of confusion. Without this, saving a "travel cost"
@@ -1070,13 +1221,13 @@ async function saveItem(explicitIdolId) {
         }
     }
 
-    loadFilters();
+    loadFilters().catch(() => {});
     loadData();
 }
 
 function showIdolPicker(name, candidates) {
     const html = candidates.map(c => `
-        <button class="btn btn-outline-primary btn-sm me-1 mb-1" onclick="pickIdol(${c.id}, '${escJs(c.display)}')">
+        <button class="btn btn-outline-primary btn-sm me-1 mb-1" onclick="pickIdol(${c.id}, '${escAttr(escJs(c.display))}')">
             ${escHtml(c.display)}
         </button>
     `).join('');
@@ -1137,8 +1288,7 @@ function resetFilters() {
     if (msIdol) msIdol.clear();
     if (msType) msType.clear();
     if (msEvent) msEvent.clear();
-    currentPage = 1;
-    loadData();
+    onItemFilterChange();
 }
 
 // --- Export ---
@@ -1148,6 +1298,7 @@ function exportExcel() {
     const from   = $('fDateFrom').value;
     const to     = $('fDateTo').value;
     if (search) params.set('search', search);
+    params.set('date_field', $('fDateField').value);
     if (from)   params.set('date_from', from);
     if (to)     params.set('date_to', to);
     if (msIdol) msIdol.getSelected().forEach(v => params.append('idol[]', v));
@@ -1181,7 +1332,7 @@ function initEventDropdown(inputId, listId, hiddenId, dateFillId, getItems, clea
             list.innerHTML = noEvHtml + `<div class="sd-empty">${t('items.no_match')}</div>`;
         } else {
             list.innerHTML = noEvHtml + items.map(ev =>
-                `<div class="sd-item" data-val="${ev.id}" data-name="${escHtml(ev.name)}" data-date="${ev.event_date}">
+                `<div class="sd-item" data-val="${ev.id}" data-name="${escAttr(ev.name)}" data-date="${ev.event_date}">
                     <strong>${escHtml(ev.name)}</strong>
                     <span class="text-muted ms-2" style="font-size:12px">${eventDateRange(ev)}</span>
                 </div>`
@@ -1232,21 +1383,23 @@ function attachCheckboxListeners() {
             updateBulkBar();
         });
     });
-    const chkAll = $('chkAll');
-    if (chkAll) {
-        chkAll.checked = false;
-        chkAll.onchange = () => {
-            document.querySelectorAll('.row-chk').forEach(c => {
-                const id = parseInt(c.dataset.id, 10);
-                if (chkAll.checked) { selectedIds.add(id); c.checked = true; }
-                else { selectedIds.delete(id); c.checked = false; }
-            });
+    for (const control of [$('chkAll'), $('itemSelectAll')]) {
+        control.onchange = () => {
+            selectedIds = control.checked ? new Set(visibleItems.keys()) : new Set();
             updateBulkBar();
         };
     }
+    updateBulkBar();
 }
 
 function updateBulkBar() {
+    document.querySelectorAll('.row-chk').forEach(input => {
+        input.checked = selectedIds.has(Number(input.dataset.id));
+    });
+    for (const control of [$('chkAll'), $('itemSelectAll')]) {
+        control.checked = visibleItems.size > 0 && selectedIds.size === visibleItems.size;
+        control.indeterminate = selectedIds.size > 0 && !control.checked;
+    }
     const bar = $('bulkBar');
     if (!bar) return;
     if (selectedIds.size > 0) {
@@ -1259,9 +1412,6 @@ function updateBulkBar() {
 
 function clearSelection() {
     selectedIds.clear();
-    document.querySelectorAll('.row-chk').forEach(c => c.checked = false);
-    const chkAll = $('chkAll');
-    if (chkAll) chkAll.checked = false;
     updateBulkBar();
 }
 
@@ -1339,6 +1489,7 @@ async function confirmBulkSetType() {
 // --- Helpers ---
 function showLoading(show) { $('loading').style.display = show ? 'flex' : 'none'; }
 function escHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+function escAttr(value) { return escHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function escJs(s) { return (s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 </script>
 </body>
